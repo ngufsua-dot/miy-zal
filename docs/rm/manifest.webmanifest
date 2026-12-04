@@ -1,2 +1,0 @@
-{"name":"РМ повний","short_name":"РМ","description":"Розрахунок маршу і перевезення залізницею: графік, таблиці, план навантаження.","lang":"uk","start_url":"./","scope":"./","display":"standalone","orientation":"any","background_color":"#e7e4df","theme_color":"#111111",
-"icons":[{"src":"icon-192.png","sizes":"192x192","type":"image/png"},{"src":"icon-512.png","sizes":"512x512","type":"image/png"},{"src":"icon-512-maskable.png","sizes":"512x512","type":"image/png","purpose":"maskable"},{"src":"icon.svg","sizes":"any","type":"image/svg+xml"}]}

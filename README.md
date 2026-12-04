@@ -50,7 +50,3 @@ tools/build.mjs       збірка PWA (manifest, іконки, офлайн-к�
 ```
 
 Новий екран = новий файл у `js/views/` з `render()` і `mount()` та рядок у `index.html`. Формат даних (`gymlog.v1`): `{ workouts: [{ id, name, date, note, finished, exercises: [{ id, name, comment, sets: [{ reps, weight, done }] }] }], customExercises, settings }`.
-
-## РМ повний — розрахунок маршу (`docs/rm/`)
-
-Окремий застосунок у теці `docs/rm/`: розрахунок маршу і перевезення залізницею (графік маршу, таблиці, план навантаження, експорт у Word/Excel), кілька збережених розрахунків, робота офлайн. Один файл `index.html` + `sw.js`, `manifest.webmanifest`, іконки. Після кожної зміни `index.html` збільшуйте `VER` у `docs/rm/sw.js`. Кеш має префікс `rm-` і не чіпає кеші інших застосунків.
