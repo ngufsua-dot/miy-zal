@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Мій зал</title>
+<meta name="description" content="Щоденник тренувань у спортзалі: підходи, вага, рекорди, прогрес.">
+<meta name="theme-color" content="#0b0c0e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Мій зал">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<!--STYLE--><link rel="stylesheet" href="styles.css"><!--/STYLE-->
+</head>
+<body>
+<!--BODY-->
+<main id="view" class="view"></main>
+
+<div id="timer" class="timer" hidden>
+  <div class="timer-fill" id="timer-fill"></div>
+  <button type="button" class="timer-main" id="timer-main"><span id="timer-label">Відпочинок</span><b id="timer-time">1:30</b></button>
+  <button type="button" class="timer-btn" id="timer-add">+15 с</button>
+  <button type="button" class="timer-btn" id="timer-stop" aria-label="Зупинити таймер">Стоп</button>
+</div>
+
+<nav class="nav" aria-label="Навігація">
+  <button type="button" data-tab="home"><svg class="ic" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg><span>Головна</span></button>
+  <button type="button" data-tab="workout" class="nav-main"><svg class="ic" viewBox="0 0 24 24"><path d="M6.5 6.5v11M17.5 6.5v11M3 9v6M21 9v6M6.5 12h11"/></svg><span>Тренування</span></button>
+  <button type="button" data-tab="history"><svg class="ic" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg><span>Історія</span></button>
+  <button type="button" data-tab="progress"><svg class="ic" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Прогрес</span></button>
+</nav>
+
+<div id="sheet" class="sheet" hidden></div>
+<div id="toast" class="toast" role="status" hidden></div>
+<!--/BODY-->
+<!--SCRIPTS-->
+<script src="js/catalog.js"></script>
+<script src="js/store.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/stats.js"></script>
+<script src="js/chart.js"></script>
+<script src="js/timer.js"></script>
+<script src="js/views/home.js"></script>
+<script src="js/views/workout.js"></script>
+<script src="js/views/history.js"></script>
+<script src="js/views/progress.js"></script>
+<script src="js/views/settings.js"></script>
+<script src="js/app.js"></script>
+<!--/SCRIPTS-->
+</body>
+</html>
