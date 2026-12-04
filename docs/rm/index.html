@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111111">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="РМ">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>РМ повний</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: штабний робочий інструмент, щільний і точний
+   IDEA бланк «Розрахунок маршу» – розграфлена таблиця штабу з графіком руху колон
+   PICTURE графік маршу: віддалення (км) від часу, смуги голова–хвіст кожної колони, привали, РР, строк
+   COLOUR камінь #e7e4df, чорний, цегла #c8371e (колона 1, строк), білі панелі; ніч #171513
+   TYPE Schibsted Grotesk 800 для заголовків і цифр, 400/500 для тексту
+   LAYOUT ноутбук: ліворуч вхідні дані 400px, праворуч результат (картки, графік, таблиці); телефон: заголовок, результат, вхідні дані */
+:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--panel:light-dark(#ffffff,#221f1c);--ink:light-dark(#111111,#ece8e2);--mute:light-dark(#5d5852,#a8a29a);--line:light-dark(#c9c4bc,#3a3531);--brick:light-dark(#c8371e,#ef5a3c);--ok:light-dark(#1f7a3a,#4cc072);--bad:light-dark(#b3261e,#ff6b5b);--soft:light-dark(#f4f2ee,#1c1a17)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.45 "Schibsted Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+h1{font-size:clamp(28px,3.4vw,42px);line-height:1.05;letter-spacing:-.02em;margin:0;font-weight:800;text-wrap:balance}
+h2{font-size:20px;margin:0 0 10px;font-weight:800;letter-spacing:-.01em}
+h3{font-size:16px;margin:14px 0 6px;font-weight:700}
+.top{padding:22px max(3vw,16px) 14px;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;border-bottom:3px solid var(--ink)}
+.top p{margin:6px 0 0;color:var(--mute)}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+button,.btn{font:inherit;font-size:15px;min-height:40px;padding:8px 14px;border:1.5px solid var(--ink);background:var(--panel);color:var(--ink);border-radius:6px;cursor:pointer}
+button:hover{background:var(--soft)}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--brick);outline-offset:1px}
+button.pri{background:var(--ink);color:var(--bg)}button.sm{min-height:32px;padding:4px 10px;font-size:14px}button.x{min-height:30px;width:30px;padding:0;border-color:var(--line);color:var(--mute)}
+.wrap{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:18px;padding:18px max(3vw,16px) 40px}
+@media(max-width:980px){.wrap{grid-template-columns:minmax(0,1fr)}.inp{order:2}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin-bottom:14px}
+label{display:block;font-size:13px;color:var(--mute);margin-bottom:3px}
+input,select,textarea{font:inherit;font-size:16px;width:100%;padding:7px 9px;border:1.5px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink)}
+input[type=number]{text-align:right}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px}
+.g2 .w{grid-column:1/-1}
+table{border-collapse:collapse;width:100%}
+th,td{border-bottom:1px solid var(--line);padding:6px 6px;text-align:left;vertical-align:middle}
+th{font-size:13px;color:var(--mute);font-weight:500}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.et input{padding:5px 6px;font-size:15px}
+.el{min-width:560px}.el td:nth-child(1){width:130px}.el td:nth-child(3),.el td:nth-child(4),.el td:nth-child(5){width:68px}
+.mt{min-width:900px;font-size:12.5px}.mt th,.mt td{border:1px solid var(--line);padding:4px 3px;text-align:center;white-space:nowrap}.mt th{color:var(--ink);font-weight:700;background:var(--soft);white-space:normal;font-size:12.5px;line-height:1.2}.mt thead th[rowspan]{min-width:62px}.mt thead tr:first-child th:first-child{min-width:180px}
+.mt td:first-child{text-align:left;white-space:normal;min-width:200px}.mt tr.cl td{font-weight:800;background:var(--soft)}.mt tr.gr td{font-weight:700;font-style:italic}.mt tr.it td:first-child{padding-left:16px}
+.pt td,.pt th{border:1px solid var(--line);text-align:center}.pt td:first-child,.pt th:first-child{text-align:left}.pt th{color:var(--ink);font-weight:700;background:var(--soft)}.pt tr.b td{font-weight:800}
+.full{padding:0 max(3vw,16px) 40px;margin-top:-22px}
+.sch{background:#fff;border:1px solid var(--line);border-radius:6px}.sch svg{display:block;max-width:none}.schhead{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;margin-bottom:8px}.schhead h2{margin:0}
+.sy{min-width:780px}.sy select,.sy input{font-size:13px;padding:4px 5px}.sy td.nm{min-width:150px;font-size:13px}.sy td:nth-child(2){min-width:170px}.sy td:nth-child(3){min-width:110px}
+.mode{display:flex;gap:6px;margin-bottom:10px}.mode button{min-height:34px;padding:4px 12px;font-size:14px;border-color:var(--line)}.mode button.on{background:var(--brick);border-color:var(--brick);color:#fff}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.mt.tt{min-width:1100px}.mt.tt thead tr:first-child th:first-child{min-width:0;width:70px}.mt.tt td:first-child{min-width:0;text-align:center}.mt.tt td:nth-child(2){text-align:left}
+.pt td,.pt th{padding:5px 6px}
+.d10{font-size:14px;line-height:1.45}.d10 .ap{margin-left:auto;max-width:360px;margin-bottom:10px}.d10 .ptl{text-align:center;margin:4px 0}.d10 h4{text-align:center;margin:12px 0 8px;font-size:14px}
+.tw{display:grid;grid-template-columns:repeat(5,minmax(150px,1fr));gap:14px 22px;min-width:880px}.wg{display:grid;grid-template-columns:34px 1fr;grid-template-rows:1fr 1fr;border:1.5px solid var(--ink);min-height:54px;background:var(--card)}
+.wg span{display:flex;align-items:center;justify-content:center;font-size:13px}.wg .n{border-right:1px solid var(--ink);border-bottom:1px solid var(--ink)}.wg .t{border-right:1px solid var(--ink)}.wg .c{grid-row:1/3;grid-column:2;text-align:center;padding:2px 4px;line-height:1.2}
+.d10 .ln{margin:6px 0}.d10 .ln b{font-weight:600}.d10 .ex{page-break-after:always;border-bottom:1px dashed var(--line);padding-bottom:16px;margin-bottom:16px}.sr{position:absolute;left:-9999px}
+.d10 table{border-collapse:collapse;width:100%;font-size:13px}.d10 td,.d10 th{border:1px solid var(--line);padding:4px 6px;text-align:center}
+.plan .ap{margin-left:auto;max-width:360px;font-size:14px;line-height:1.45;margin-bottom:12px}.plan .ptl{text-align:center;font-weight:800;margin:6px 0 10px;line-height:1.35}.pl{min-width:900px;font-size:13px}.pl td{font-weight:700}.pl tr.tot td{background:var(--soft);border-top:2px solid var(--ink)}.pl td.nb{font-weight:400;text-align:left}.pl td:nth-child(2){text-align:left}.plan .sg{margin-top:14px;font-size:14px;line-height:1.45}.plan .sg p{margin:0 0 10px;max-width:900px;overflow:hidden}[hidden]{display:none!important}
+.scroll{overflow-x:auto}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.tabs button{border-color:var(--line)}.tabs button.on{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px;margin-bottom:14px}
+.kp{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px 16px;border-top:6px solid var(--c)}
+.kp h2{margin-bottom:8px}
+.big{font-size:clamp(34px,4.4vw,52px);font-weight:800;line-height:1;letter-spacing:-.02em;white-space:nowrap}
+.kp .row{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:8px;color:var(--mute)}
+.kp .row b{color:var(--ink);font-weight:700;white-space:nowrap}
+.ok{color:var(--ok)}.bad{color:var(--bad)}
+.fig{position:relative;height:420px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:13px "Schibsted Grotesk",system-ui,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--panel);stroke-width:4px}
+.leg{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--mute);margin-top:6px}
+.leg i{display:inline-block;width:22px;height:10px;margin-right:6px;vertical-align:middle;border-radius:2px}
+.formula p{margin:4px 0}.formula code{font-family:inherit;font-weight:700}
+.note{font-size:13px;color:var(--mute)}
+dialog{border:2px solid var(--ink);border-radius:8px;background:var(--panel);color:var(--ink);width:min(720px,94vw);padding:16px}
+dialog::backdrop{background:#0008}
+dialog textarea{height:300px;font-size:13px;font-family:ui-monospace,Menlo,monospace}
+.dl{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;justify-content:flex-end}
+.msg{min-height:20px;font-size:14px;color:var(--ok)}
+@media(max-width:600px){table{font-size:13px}th,td{padding:5px 3px}.fig{height:340px}.top{align-items:start}}
+@media print{.inp,.acts,button{display:none!important}.wrap{display:block}body{background:#fff}}
+/* застосунок: статус збереження, мої розрахунки, нижня навігація */
+.st{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--mute);margin:8px 0 0}
+.st i{width:9px;height:9px;border-radius:50%;background:var(--mute);flex:none}
+.st.on i{background:var(--ok)}.st.err i{background:var(--bad)}.st.wait i{background:#b7791f}
+.lib{width:min(760px,96vw);max-height:90vh;overflow:auto;padding:0}
+.lib .lh{position:sticky;top:0;z-index:2;background:var(--panel);display:flex;align-items:center;gap:10px;padding:14px 16px 10px;border-bottom:1.5px solid var(--ink)}
+.lib .lh h2{margin:0;flex:1}
+.lib .lb{padding:12px 16px 18px}
+.lib .new{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.lib input[type=search]{margin-bottom:10px}
+.li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-left:6px solid var(--line);border-radius:8px;margin-bottom:8px;background:var(--panel)}
+.li.cur{border-left-color:var(--brick)}
+.li b{font-weight:800;font-size:16px;overflow-wrap:anywhere}
+.li .m{font-size:13px;color:var(--mute)}
+.li .a{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
+.li .a button{min-height:34px;padding:4px 10px;font-size:14px}
+.li .a button.sure{background:var(--bad);border-color:var(--bad);color:#fff}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:1px 7px;border-radius:4px;background:var(--soft);border:1px solid var(--line);color:var(--ink);margin-right:6px}
+.li.cur .tag.o{background:var(--brick);border-color:var(--brick);color:#fff}
+.lsec{margin-top:16px;padding-top:12px;border-top:1px solid var(--line)}
+.lsec h3{margin:0 0 6px}
+.lsec ol{margin:0;padding-left:20px}.lsec li{margin:3px 0}
+.bnav{display:none}
+@media(max-width:980px){
+ body{padding-bottom:calc(66px + env(safe-area-inset-bottom,0px))}
+ .bnav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--panel);border-top:3px solid var(--ink);padding:0 env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
+ .bnav button{border:0;border-radius:0;background:none;min-height:62px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12.5px;font-weight:700;color:var(--mute);padding:4px 2px}
+ .bnav button svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+ .bnav button.on{color:var(--brick)}
+ .top .mode,.top .hm{display:none}
+}
+@media print{.bnav,.st{display:none!important}}
+@media(max-width:600px){.li{grid-template-columns:minmax(0,1fr)}.li .a{justify-content:flex-start}}
+</style>
+</head>
+<body>
+<header class="top">
+ <div><nav class="mode" aria-label="Розділ"><button type="button" id="mM" class="on">Марш</button><button type="button" id="mT">Перевезення залізницею</button></nav><h1 id="h1">Розрахунок маршу</h1><p id="sub">Введіть вихідні дані ліворуч – розрахунок і основні показники перераховуються одразу.</p><p id="trSub" hidden></p><p class="st" id="st" role="status"><i></i><span>Збережено в браузері</span></p></div>
+ <div class="acts">
+  <button id="bLib" type="button" class="hm">Мої розрахунки</button>
+  <button id="bEx" type="button" class="hm">Приклад: 201 броп</button>
+  <button id="bNew" type="button">Новий розрахунок</button>
+  <button id="bCopy" type="button" class="pri">Копіювати таблиці</button>
+  <button id="bData" type="button" class="hm">Дані (зберегти / завантажити)</button>
+  <button id="bDocx" type="button" hidden>Зберегти у Word</button>
+  <button id="bXlsx" type="button" hidden>Зберегти в Excel</button>
+  <button id="bPrint" type="button" hidden>Друк</button>
+ </div>
+</header>
+<main class="wrap" id="mw">
+ <section class="inp" aria-label="Вхідні дані">
+  <div class="card">
+   <h2>Загальні дані</h2>
+   <div class="g2">
+    <div class="w"><label for="iName">З'єднання (частина)</label><input id="iName"></div>
+    <div><label for="iV">Середня швидкість маршу, км/год</label><input id="iV" type="number" min="1" step="1"></div>
+    <div><label for="iD">Дистанція між машинами, м</label><input id="iD" type="number" min="1" step="5"></div>
+    <div><label for="iVvy">Швидкість витягування, км/год</label><input id="iVvy" type="number" min="1" step="1"></div>
+    <div><label for="iVvt">Швидкість втягування, км/год</label><input id="iVvt" type="number" min="1" step="1"></div>
+    <div><label for="iGr">Глибина району зосередження (Гр), км</label><input id="iGr" type="number" min="0" step="1"></div>
+    <div><label for="iDl">Строк зосередження</label><input id="iDl" type="datetime-local"></div>
+   </div>
+  </div>
+  <div class="card">
+   <h2>Привали</h2>
+   <div class="scroll"><table class="et"><thead><tr><th>№</th><th class="n">км від ВР</th><th class="n">год</th><th>Призначення</th><th></th></tr></thead><tbody id="tH"></tbody></table></div>
+   <button id="aH" type="button" class="sm" style="margin-top:8px">+ привал</button>
+  </div>
+  <div class="card">
+   <h2>Рубежі регулювання</h2>
+   <div class="scroll"><table class="et"><thead><tr><th>Назва</th><th class="n">км від ВР</th><th>Опис</th><th></th></tr></thead><tbody id="tR"></tbody></table></div>
+   <button id="aR" type="button" class="sm" style="margin-top:8px">+ рубіж</button>
+  </div>
+  <div class="card">
+   <h2>Колони</h2>
+   <div class="tabs" id="tabs"></div>
+   <div id="colEd"></div>
+  </div>
+  <div class="card"><h2 id="symTitle">Тактичні знаки</h2><p class="note" style="margin:0 0 6px">Для схеми «Побудова похідного порядку». Порожнє поле – автоматично (сіра підказка); «-» – не показувати.</p><div class="scroll" id="symEd"></div></div>
+ </section>
+ <section aria-label="Результат">
+  <div class="kpis" id="kpis"></div>
+  <div class="card">
+   <h2 id="gTitle">Графік маршу</h2>
+   <div class="fig"><svg id="fig" role="img" aria-label="Графік маршу: віддалення від ВР залежно від часу"></svg></div>
+   <div class="leg" id="leg"></div>
+  </div>
+  <div class="card"><h2 id="pTitle">Основні показники маршу</h2><div class="scroll"><table id="tP" class="pt"></table></div></div>
+  <div id="tables"></div>
+  <div class="card formula" id="form"></div>
+  <p class="note">Формули: Гк = Σ(n·d) + Σ дистанцій між елементами; час голови на рубежі = Т<sub>ВР</sub> + L/V + привали до рубежу; хвіст = голова + Гк/V; Тм = D/V + t<sub>пр</sub> + (Гк − Гр)/V<sub>вт</sub>; витягування = хвіст на ВР − найраніший початок висування (якщо задано віддалення від ВР), інакше Гк/V<sub>вит</sub>. Приклад – дані 201 броп НГУ із заняття 3.</p>
+ </section>
+</main>
+<section class="full" id="mfull" aria-label="Розрахунок маршу по елементах">
+<div class="card"><div class="schhead"><h2>Побудова похідного порядку</h2><div class="acts"><button id="bPng" type="button" class="sm" hidden>Зберегти PNG</button><button id="bSvg" type="button" class="sm" hidden>Зберегти SVG</button></div></div><div class="scroll sch" id="schBox"></div></div>
+<div class="card"><h2 id="mTitle">Розрахунок маршу</h2><div class="scroll"><table id="tM" class="mt"></table></div><p class="note">Час – голова / хвіст кожного елемента; «Час зосередження» – прибуття хвоста елемента в кінцевий пункт маршруту.</p></div>
+</section>
+<main class="wrap" id="tw" hidden>
+ <section class="inp" aria-label="Вхідні дані перевезення">
+  <div class="card"><h2>Загальні параметри перевезення</h2><div class="g2"><div><label for="g_base">Пункт постійного базування</label><input id="g_base" data-tg="base" type="text" step="1"></div><div><label for="g_st1">Станція завантаження</label><input id="g_st1" data-tg="st1" type="text" step="1"></div><div><label for="g_st2">Станція розвантаження</label><input id="g_st2" data-tg="st2" type="text" step="1"></div><div><label for="g_area">Район зосередження</label><input id="g_area" data-tg="area" type="text" step="1"></div><div><label for="g_dist">Відстань залізницею між станціями, км</label><input id="g_dist" data-tg="dist" type="number" step="1"></div><div><label for="g_Vr">Середня швидкість ешелону, км/год</label><input id="g_Vr" data-tg="Vr" type="number" step="1"></div><div><label for="g_d1">Відстань ППБ – ст. завантаження, км</label><input id="g_d1" data-tg="d1" type="number" step="1"></div><div><label for="g_d2">Відстань ст. розвантаження – район, км</label><input id="g_d2" data-tg="d2" type="number" step="1"></div><div><label for="g_Vc">Швидкість колони на висуванні, км/год</label><input id="g_Vc" data-tg="Vc" type="number" step="1"></div><div><label for="g_feed">Подача рухомого складу між ешелонами, хв</label><input id="g_feed" data-tg="feed" type="number" step="1"></div><div><label for="g_dep">Від кінця навантаження до відправлення, хв</label><input id="g_dep" data-tg="dep" type="number" step="1"></div><div><label for="g_wait">Прибуття в район очікування до навантаження, хв</label><input id="g_wait" data-tg="wait" type="number" step="1"></div><div class="w"><label for="g_dl">Строк зосередження</label><input id="g_dl" data-tg="dl" type="datetime-local"></div></div></div>
+  <div class="card"><h2>Ешелони</h2><div class="tabs" id="etabs"></div><div id="eEd"></div></div>
+  <div class="card"><h2>Норми ОВТ</h2><p class="note" style="margin:0 0 6px">Маса одиниці і норма завантаження на 4-вісну платформу.</p><div class="scroll"><table class="et"><thead><tr><th>Тип ОВТ</th><th class="n">Маса, т</th><th class="n">Од. на платформу</th><th></th></tr></thead><tbody id="tOv"></tbody></table></div><button id="aTy" type="button" class="sm" style="margin-top:8px">+ тип ОВТ</button></div>
+  <div class="card"><h2>Вагони і норми розміщення</h2><div class="g2"><div><label for="w_off">Офіцерів у купейному вагоні, осіб</label><input id="w_off" data-tw="off" type="number" step="1" min="0"></div><div><label for="w_sol">Сержантів, солдатів у плацкартному, осіб</label><input id="w_sol" data-tw="sol" type="number" step="1" min="0"></div><div><label for="w_cm">Маса купейного вагона, т</label><input id="w_cm" data-tw="cm" type="number" step="1" min="0"></div><div><label for="w_pm">Маса плацкартного вагона (ЖНК), т</label><input id="w_pm" data-tw="pm" type="number" step="1" min="0"></div><div><label for="w_km">Маса критого вагона під кухню, т</label><input id="w_km" data-tw="km" type="number" step="1" min="0"></div><div><label for="w_plm">Маса 4-вісної платформи, т</label><input id="w_plm" data-tw="plm" type="number" step="1" min="0"></div><div><label for="w_man">Маса 1 військовослужбовця з майном, т</label><input id="w_man" data-tw="man" type="number" step="0.01" min="0"></div><div><label for="w_pu">Умовна довжина пасажирського вагона</label><input id="w_pu" data-tw="pu" type="number" step="0.05" min="0"></div><div><label for="w_ku">Умовна довжина критого вагона</label><input id="w_ku" data-tw="ku" type="number" step="0.05" min="0"></div><div><label for="w_plu">Умовна довжина платформи</label><input id="w_plu" data-tw="plu" type="number" step="0.05" min="0"></div><div><label for="w_um">Довжина умовного вагона, м</label><input id="w_um" data-tw="um" type="number" step="1" min="0"></div><div><label for="w_max">Гранична довжина ешелону, ум. ваг.</label><input id="w_max" data-tw="max" type="number" step="1" min="0"></div></div><p class="note">Додаток 4: офіцери – купейний 36 (плацкартний 54); сержанти, солдати – плацкартний 87 (купейний 56, людський 64); понад 3 доби – 77 / 45 / 56.</p></div>
+<div class="card"><h2>План навантаження: реквізити</h2><div class="g2"><div class="w"><label for="g_fix">Додаток 10, п. 4: хто надає засоби кріплення ОВТ</label><textarea id="g_fix" data-tg="fix" rows="4"></textarea></div><div class="w"><label for="g_instr">Додаток 10, п. 5: вказівки начальнику ешелону</label><textarea id="g_instr" data-tg="instr" rows="2"></textarea></div><div class="w"><label for="g_unitFull">Повна назва з'єднання (у родовому відмінку)</label><input id="g_unitFull" data-tg="unitFull" type="text"></div><div class="w"><label for="g_stc">Координати станції завантаження</label><input id="g_stc" data-tg="stc" type="text"></div><div class="w"><label for="g_route">Маршрут з пункту базування до станції</label><input id="g_route" data-tg="route" type="text"></div><div class="w"><label for="g_apPos">ЗАТВЕРДЖУЮ: посада</label><input id="g_apPos" data-tg="apPos" type="text"></div><div><label for="g_apRank">Звання</label><input id="g_apRank" data-tg="apRank" type="text"></div><div><label for="g_apName">Ім'я ПРІЗВИЩЕ</label><input id="g_apName" data-tg="apName" type="text"></div><div><label for="g_apDate">Дата</label><input id="g_apDate" data-tg="apDate" type="text"></div><div></div><div class="w"><label for="g_s1Pos">Підпис 1: посада</label><input id="g_s1Pos" data-tg="s1Pos" type="text"></div><div><label for="g_s1Rank">Звання</label><input id="g_s1Rank" data-tg="s1Rank" type="text"></div><div><label for="g_s1Name">Ім'я ПРІЗВИЩЕ</label><input id="g_s1Name" data-tg="s1Name" type="text"></div><div class="w"><label for="g_s2Pos">Підпис 2: посада</label><input id="g_s2Pos" data-tg="s2Pos" type="text"></div><div><label for="g_s2Rank">Звання</label><input id="g_s2Rank" data-tg="s2Rank" type="text"></div><div><label for="g_s2Name">Ім'я ПРІЗВИЩЕ</label><input id="g_s2Name" data-tg="s2Name" type="text"></div></div></div>
+  <div class="card"><h2>Норми часу (Додаток 11)</h2><div class="scroll"><table class="pt" style="font-size:13px"><thead><tr><th>№</th><th>Військові ешелони</th><th>Навантаження: торцева / бокова</th><th>Вивантаження: торцева / бокова</th></tr></thead><tbody id="tN11"></tbody></table></div><p class="note">Коефіцієнти: 31–40 вагонів ×1,15; 41–50 ×1,25; темний час ×1,25; заїзд з 2 точок ×0,85, з 3 точок ×0,75. Норми не включають подачу і прибирання рухомого складу.</p></div>
+ </section>
+ <section aria-label="Результат перевезення">
+  <div class="kpis" id="trK"></div>
+  <div class="card"><h2 id="teTitle">Розрахунок на перевезення</h2><div class="scroll"><table id="tE" class="mt tt"></table></div></div>
+  <div class="card"><h2 id="tzTitle">Розрахунок за формою зразка</h2><div class="scroll"><table id="tZ" class="pt"></table></div><p class="note">Фізичні вагони = кількість / норма завантаження; умовні = фізичні × умовна довжина; загальна вага = кількість × вага + вагони × вага вагона.</p></div>
+  <div class="card d10"><div class="schhead"><h2>План навантаження військового ешелону (Додаток 10)</h2><div><label for="d10Sel" class="sr">Ешелон</label><select id="d10Sel" aria-label="Ешелон"></select></div></div><div id="d10In"></div><div class="acts" style="margin-bottom:10px"><button id="bD10" type="button" class="sm" hidden>Зберегти Додаток 10 у Word</button></div><div id="d10"></div></div>
+  <div class="card plan"><h2>План навантаження</h2><div id="plAp" class="ap"></div><div class="ptl" id="plT"></div><div class="scroll"><table id="tL" class="pt pl"></table></div><div id="plS" class="sg"></div></div>
+  <div class="card"><h2 id="tgTitle">Графік перевезення</h2><div class="scroll"><table id="tG" class="mt tt"></table></div><p class="note">Тривалість навантаження = норма Додатка 11 × коефіцієнти (довжина потяга, темний час, точки заїзду). Розвантаження – та сама норма для вивантаження з коефіцієнтом темного часу, якщо ешелон прибуває з 18.00 до 06.00. Висування: відстань / швидкість колони.</p></div>
+ </section>
+</main>
+<dialog id="dlg">
+ <h2>Дані розрахунку</h2>
+ <p class="note">Скопіюйте текст, щоб зберегти розрахунок, або вставте раніше збережений текст і натисніть «Застосувати». Можна також відкрити файл .json.</p>
+ <textarea id="dTxt" spellcheck="false"></textarea>
+ <div class="msg" id="dMsg"></div>
+ <div class="dl">
+  <input id="dFile" type="file" accept=".json,application/json,text/plain" style="max-width:260px">
+  <button id="dSave" type="button" hidden>Зберегти у файл</button>
+  <button id="dCopy" type="button">Копіювати</button>
+  <button id="dApply" type="button" class="pri">Застосувати</button>
+  <button id="dClose" type="button">Закрити</button>
+ </div>
+</dialog>
+<dialog id="lib" class="lib" aria-labelledby="libT">
+ <div class="lh"><h2 id="libT">Мої розрахунки</h2><button type="button" id="libX" class="sm">Закрити</button></div>
+ <div class="lb">
+  <div class="new"><button type="button" id="lNew" class="pri">+ Новий розрахунок</button><button type="button" id="lEx">+ Приклад: 201 броп</button><button type="button" id="lImp">Відкрити з файлу / тексту</button></div>
+  <label for="lQ" class="sr">Пошук</label><input id="lQ" type="search" placeholder="Пошук за назвою з'єднання" autocomplete="off">
+  <div id="lList"></div>
+  <div class="lsec"><h3>Збереження</h3><p class="note" id="lSt" style="margin:0"></p></div>
+  <div class="lsec" id="lInst" hidden></div>
+ </div>
+</dialog>
+<nav class="bnav" aria-label="Навігація">
+ <button type="button" data-nav="m"><svg viewBox="0 0 24 24"><path d="M3 20 9 9h3l3-5h6"/><path d="M3 20h18"/></svg>Марш</button>
+ <button type="button" data-nav="tr"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="13" rx="2"/><path d="M4 10h16M8 20l-2 2M16 20l2 2M8 16v4M16 16v4"/></svg>Залізниця</button>
+ <button type="button" data-nav="lib"><svg viewBox="0 0 24 24"><path d="M5 4h10l4 4v12H5z"/><path d="M9 12h6M9 16h6M9 8h3"/></svg>Розрахунки</button>
+ <button type="button" data-nav="data"><svg viewBox="0 0 24 24"><path d="M12 3v12m0 0-4-4m4 4 4-4"/><path d="M4 17v3h16v-3"/></svg>Дані</button>
+</nav>
+<script>
+{
+const COLORS=['var(--brick)','var(--ink)','#5b6b2f','#1d4ed8','#8a4fbf','#b7791f'];
+const E=(n,v,g,grp='',r='')=>({grp,n,v,g,r});
+const EX={name:'201 броп НГУ',V:30,d:50,Vvy:15,Vvt:20,Gr:15,dl:'2025-10-14T20:00',
+ halts:[{km:100,h:1,n:'привал (огляд техніки)'},{km:215,h:1,n:'привал'},{km:300,h:2,n:'привал – масова дозаправка пальним, гаряча їжа'},{km:390,h:1,n:'привал'}],
+ rr:[{n:'РР №1',km:75,t:'м.1 – р-н ЗВЕНИГОРОДКА (Н-16); м.2 – р-н СМОЛІНЕ (М-30)'},{n:'РР №2',km:170,t:'м.1 – пд. ЧЕРКАСИ (Н-16); м.2 – обхід КРОПИВНИЦЬКИЙ (М-30)'},{n:'РР №3',km:275,t:'м.1 – р-н ЧИГИРИН–СВІТЛОВОДСЬК (Р-10); м.2 – пд.-сх. ОЛЕКСАНДРІЯ (М-30)'},{n:'РР №4',km:375,t:'м.1 – пн.-зх. ВЕРХНЬОДНІПРОВСЬК (Н-08); м.2 – р-н КРИНИЧКИ (М-30)'}],
+ cols:[{name:'Колона №1',L:547,t:'2025-10-13T16:40',els:[E('Розвідувальні органи (ррсп)',36,0,'Похідна охорона',6),E('ГПЗ (1 боп)',105,10,'',8),E('Загін забезпечення руху',14,5,'Загін забезпечення руху',7),E('ППУ',6,10,'Головні сили',6),E('2 боп (без ТПЗ)',102,2,'',8),E('рота ПТКР',17,2,'',6),E('зрадн',96,2,'',5),E('ббс',66,2,'',7),E('1-й взвод аб',60,3,'Підрозділи ТхЗ, ТлЗ, МЗ',3),E('2-й взвод аб',59,1,'',3),E('1-й взвод бз',11,1,'',3),E('2-й взвод бз',10,1,'',3),E('медичний пункт',8,1,'',2),E('пожежний взвод',4,1,'',2),E('Похідна охорона (ТПЗ)',3,3,'Похідна охорона',2)]},
+  {name:'Колона №2',L:492,t:'2025-10-13T18:00',els:[E('ГПЗ (3 боп)',102,0,'Похідна охорона',7),E('Загін забезпечення руху',14,5,'Загін забезпечення руху',6),E('ОКП (вузол зв\'язку)',11,10,'Головні сили',5),E('буар',8,1,'',9),E('4 боп',105,2,'',8),E('реабатр',15,2,'',4),E('рота РЕБ',21,2,'',5),E('рссп',18,2,'',6),E('бп (без ЗЗР)',40,2,'',6),E('3-й взвод аб',60,3,'Підрозділи ТхЗ, ТлЗ, МЗ',3),E('4-й взвод аб',59,1,'',3),E('ТКП (3-й взвод бз)',11,1,'',3),E('4-й взвод бз',10,1,'',3),E('медична рота',20,1,'',2),E('Похідна охорона (ТПЗ)',3,3,'Похідна охорона',2)]}]};
+const BLANK=()=>({name:'',V:30,d:50,Vvy:15,Vvt:20,Gr:10,dl:'',halts:[{km:100,h:1,n:'привал'}],rr:[{n:'РР №1',km:50,t:''}],cols:[{name:'Колона №1',L:200,t:'',els:[E('ГПЗ',20,0,'Похідна охорона'),E('Головні сили',60,5,'Головні сили'),E('ТПЗ',4,2,'Похідна охорона')]}]});
+/* бібліотека розрахунків: кожен розрахунок – окремий запис {id, updated, j: JSON стану} */
+const LIB_KEY='rm-app-lib-1',nid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+let LIB={cur:'',items:{},del:[],dq:[]};
+try{const o=JSON.parse(localStorage.getItem(LIB_KEY));if(o&&o.items&&typeof o.items==='object')LIB={cur:String(o.cur||''),items:o.items,del:Array.isArray(o.del)?o.del:[],dq:Array.isArray(o.dq)?o.dq:[]}}catch(e){}
+const okState=o=>o&&typeof o==='object'&&Array.isArray(o.cols)&&o.cols.length>0;
+for(const [k,it] of Object.entries(LIB.items)){let ok=false;try{ok=okState(JSON.parse(it.j))}catch(e){}if(!ok)delete LIB.items[k]}
+if(!Object.keys(LIB.items).length){let old=null;try{old=JSON.parse(localStorage.getItem('marsh-calc-2'))}catch(e){}
+ const id=nid();LIB.items[id]={id,updated:okState(old)?Date.now():0,j:JSON.stringify(okState(old)?old:EX),dirty:okState(old)?1:0};LIB.cur=id}
+if(!LIB.items[LIB.cur])LIB.cur=Object.values(LIB.items).sort((a,b)=>b.updated-a.updated)[0].id;
+let S=JSON.parse(LIB.items[LIB.cur].j);
+let cur=0;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=v=>{const x=parseFloat(String(v).replace(',','.'));return isFinite(x)?x:0};
+const pd=s=>{const m=/^(\d{4})-(\d\d)-(\d\d)T(\d\d):(\d\d)/.exec(s||'');return m?new Date(+m[1],m[2]-1,+m[3],+m[4],+m[5]):null};
+const p2=n=>String(n).padStart(2,'0');
+const ft=d=>d?`${p2(d.getHours())}:${p2(d.getMinutes())} ${p2(d.getDate())}.${p2(d.getMonth()+1)}`:'—';
+const fhh=d=>d?`${p2(d.getHours())}:${p2(d.getMinutes())}`:'—';
+const fhm=h=>{if(!isFinite(h))return '—';const m=Math.floor(Math.abs(h)*60+1e-6);return `${h<0?'−':''}${Math.floor(m/60)}:${p2(m%60)}`};
+const fh=h=>{if(!isFinite(h))return '—';const s=h<0?'−':'';h=Math.abs(h);let m=Math.floor(h*60+1e-6);return `${s}${Math.floor(m/60)} год ${p2(m%60)} хв`};
+const fk=x=>(Math.round(x*100)/100).toLocaleString('uk-UA');
+const tdT=d=>d?`<td data-t="${+d}">${ft(d)}</td>`:'<td>—</td>';
+const add=(d,h)=>new Date(Math.round(d.getTime()+h*3600e3));
+let saveT=null;
+function save(){clearTimeout(saveT);saveT=setTimeout(commit,400)}
+function calc(){
+ const V=Math.max(num(S.V),0.1),Vvy=Math.max(num(S.Vvy),0.1),Vvt=Math.max(num(S.Vvt),0.1),Gr=num(S.Gr),d=num(S.d)/1000,dl=pd(S.dl);
+ const halts=S.halts.map(h=>({km:num(h.km),h:num(h.h),n:h.n})).sort((a,b)=>a.km-b.km);
+ return S.cols.map((c,i)=>{
+  const L=num(c.L),T0=pd(c.t),N=c.els.reduce((a,e)=>a+num(e.v),0);
+  const gaps=c.els.reduce((a,e,k)=>a+(k?num(e.g):0),0),Gk=N*d+gaps,tk=Gk/V;
+  const hb=km=>halts.filter(h=>h.km<km&&h.km<L).reduce((a,h)=>a+h.h,0);
+  const head=km=>T0?add(T0,km/V+hb(km)):null;
+  const hs=halts.filter(h=>h.km<L).map(h=>({...h,a:head(h.km),b:T0?add(head(h.km),h.h):null}));
+  const rr=S.rr.map(r=>({n:r.n,km:num(r.km),t:r.t})).filter(r=>r.km<=L).sort((a,b)=>a.km-b.km);
+  const tH=hb(L),Tend=head(L),tvt=Math.max(Gk-Gr,0)/Vvt,Tc=Tend?add(Tend,tvt):null,Tm=L/V+tH+tvt;
+  const res=(dl&&Tc)?(dl-Tc)/3600e3:NaN;
+  let prev=null;const el=c.els.map((e,k)=>{const n=num(e.v),dep=n*d,a=T0?(k&&prev?add(prev,num(e.g)/V):T0):null,b=a?add(a,dep/V):null;prev=b;const r=num(e.r),sv=a&&r>0?add(a,-r/Vvy):null;return {...e,nv:n,dep,dist:k?num(e.g):0,a,b,sv}});
+  const sts=el.filter(e=>e.sv).map(e=>+e.sv),tail0=T0?add(T0,tk):null;
+  const tvy=sts.length&&tail0?(+tail0-Math.min(...sts))/3600e3:Gk/Vvy,exitT=sts.length?new Date(Math.min(...sts)):(T0?add(T0,-tvy):null);
+  return {i,c,L,T0,N,Gk,gaps,tk,hs,rr,tH,Tend,tvt,Tc,Tm,res,tvy,el,exitT,vyMode:sts.length>0,off:km=>(km/V+hb(km)),V,Vvt,Gr,d,dl,col:COLORS[i%COLORS.length],head,tail:km=>T0?add(head(km),tk):null,vf:L/(L/V+tH),day:Tm>0?L/Tm*24:0};
+ });
+}
+function rowsIn(){
+ $('tH').innerHTML=S.halts.map((h,i)=>`<tr><td>Пр-${i+1}</td><td><input data-a="halts" data-i="${i}" data-k="km" type="number" step="1" value="${esc(h.km)}" aria-label="Привал ${i+1}, км"></td><td><input data-a="halts" data-i="${i}" data-k="h" type="number" step="0.5" value="${esc(h.h)}" aria-label="Привал ${i+1}, год"></td><td><input data-a="halts" data-i="${i}" data-k="n" value="${esc(h.n)}" aria-label="Привал ${i+1}, призначення"></td><td><button class="x" type="button" data-del="halts" data-i="${i}" aria-label="Видалити">×</button></td></tr>`).join('');
+ $('tR').innerHTML=S.rr.map((r,i)=>`<tr><td><input data-a="rr" data-i="${i}" data-k="n" value="${esc(r.n)}" aria-label="Назва рубежу"></td><td><input data-a="rr" data-i="${i}" data-k="km" type="number" step="1" value="${esc(r.km)}" aria-label="${esc(r.n)}, км"></td><td><input data-a="rr" data-i="${i}" data-k="t" value="${esc(r.t)}" aria-label="${esc(r.n)}, опис"></td><td><button class="x" type="button" data-del="rr" data-i="${i}" aria-label="Видалити">×</button></td></tr>`).join('');
+ if(cur>=S.cols.length)cur=S.cols.length-1;
+ $('tabs').innerHTML=S.cols.map((c,i)=>`<button type="button" data-tab="${i}" class="${i===cur?'on':''}">${esc(c.name||'Колона '+(i+1))}</button>`).join('')+'<button type="button" id="aC">+ колона</button>';
+ const c=S.cols[cur];
+ $('colEd').innerHTML=`<div class="g2"><div class="w"><label for="cN">Назва колони</label><input id="cN" data-c="name" value="${esc(c.name)}"></div>
+ <div><label for="cL">Протяжність маршруту від ВР, км</label><input id="cL" data-c="L" type="number" step="1" value="${esc(c.L)}"></div>
+ <div><label for="cT">Голова проходить ВР</label><input id="cT" data-c="t" type="datetime-local" value="${esc(c.t)}"></div></div>
+ <h3>Елементи похідного порядку</h3>
+ <p class="note" style="margin:0 0 6px">«Група» – заголовок (Похідна охорона, Головні сили…), заповнюйте лише в першому елементі групи. «Від ВР» – віддалення вихідного району елемента від ВР, км (для витягування).</p>
+ <div class="scroll"><table class="et el"><thead><tr><th>Група</th><th>Елемент / підрозділ</th><th class="n">Машин</th><th class="n">Дист., км</th><th class="n">Від ВР, км</th><th></th></tr></thead><tbody>${c.els.map((e,i)=>`<tr><td><input data-e="grp" data-i="${i}" value="${esc(e.grp)}" aria-label="Група перед елементом ${i+1}" placeholder="—"></td><td><input data-e="n" data-i="${i}" value="${esc(e.n)}" aria-label="Елемент ${i+1}"></td><td><input data-e="v" data-i="${i}" type="number" min="0" step="1" value="${esc(e.v)}" aria-label="Машин"></td><td><input data-e="g" data-i="${i}" type="number" min="0" step="0.5" value="${esc(e.g)}" aria-label="Дистанція від попереднього, км" ${i?'':'disabled title="Перший елемент – голова колони"'}></td><td><input data-e="r" data-i="${i}" type="number" min="0" step="1" value="${esc(e.r)}" aria-label="Віддалення від ВР, км"></td><td><button class="x" type="button" data-de="${i}" aria-label="Видалити елемент">×</button></td></tr>`).join('')}</tbody></table></div>
+ <div class="acts" style="margin-top:8px"><button type="button" class="sm" id="aE">+ елемент</button><button type="button" class="sm" id="dC" ${S.cols.length<2?'disabled':''}>Видалити колону</button></div>`;
+ for(const [id,k] of [['iName','name'],['iV','V'],['iD','d'],['iVvy','Vvy'],['iVvt','Vvt'],['iGr','Gr'],['iDl','dl']])$(id).value=S[k]??'';
+ symIn();
+}
+function draw(){
+ const s=$('fig'),W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;
+ const R=calc().filter(r=>r.T0);if(!R.length){s.innerHTML='<text x="20" y="40">Вкажіть час проходження ВР головою колони</text>';return}
+ const ml=W<520?44:62,mr=W<520?14:110,mt=30,mb=42;
+ let t0=Math.min(...R.map(r=>+r.T0)),t1=Math.max(...R.map(r=>+(r.Tc||r.Tend)));if(R[0].dl)t1=Math.max(t1,+R[0].dl);
+ t0-=3600e3;t1+=3600e3;const Lm=Math.max(...R.map(r=>r.L),1);
+ const X=t=>ml+(t-t0)/(t1-t0)*(W-ml-mr),Y=k=>mt+(1-k/Lm)*(H-mt-mb);
+ let o='';
+ const span=(t1-t0)/3600e3,st=span<=14?1:span<=30?3:span<=60?6:12;
+ const a=new Date(t0);a.setMinutes(0,0,0);a.setHours(Math.ceil(a.getHours()/st)*st);
+ for(let t=+a,j=0;t<=t1;t+=st*3600e3,j++){const x=X(t),d=new Date(t);o+=`<line x1="${x}" x2="${x}" y1="${mt}" y2="${H-mb}" stroke="var(--line)" stroke-width="1"/>`;
+  if(W>=520||j%2===0)o+=`<text x="${x}" y="${H-mb+17}" text-anchor="middle">${p2(d.getHours())}.00</text>`+(d.getHours()<st?`<text x="${x}" y="${H-mb+34}" text-anchor="middle" font-weight="700">${p2(d.getDate())}.${p2(d.getMonth()+1)}</text>`:'')}
+ const kst=Lm>400?100:Lm>150?50:25;
+ for(let k=0;k<=Lm;k+=kst)o+=`<line x1="${ml}" x2="${W-mr}" y1="${Y(k)}" y2="${Y(k)}" stroke="var(--line)"/><text x="${ml-6}" y="${Y(k)+4}" text-anchor="end">${k}</text>`;
+ o+=`<text x="${ml-6}" y="${mt+2}" text-anchor="end" font-weight="700" dominant-baseline="hanging">км</text>`;
+ for(const r of S.rr){const k=num(r.km);if(k<=Lm)o+=`<line x1="${ml}" x2="${W-mr}" y1="${Y(k)}" y2="${Y(k)}" stroke="var(--mute)" stroke-dasharray="5 4"/><text x="${ml+6}" y="${Y(k)-5}" font-weight="700">${esc(r.n)}</text>`}
+ for(const r of R){
+  const pts=[[+r.T0,0]];for(const h of r.hs){pts.push([+h.a,h.km],[+h.b,h.km])}pts.push([+r.Tend,r.L]);
+  const tk=r.tk*3600e3,hd=pts.map(p=>`${X(p[0])},${Y(p[1])}`).join(' '),tl=pts.map(p=>`${X(p[0]+tk)},${Y(p[1])}`).reverse().join(' ');
+  o+=`<polygon points="${hd} ${tl}" fill="${r.col}" fill-opacity=".16"/><polyline points="${hd}" fill="none" stroke="${r.col}" stroke-width="2.6"/><polyline points="${pts.map(p=>`${X(p[0]+tk)},${Y(p[1])}`).join(' ')}" fill="none" stroke="${r.col}" stroke-width="1.6" stroke-dasharray="6 4"/>`;
+  if(r.Tc){o+=`<line x1="${X(+r.Tend)}" x2="${X(+r.Tc)}" y1="${Y(r.L)}" y2="${Y(r.L)}" stroke="${r.col}" stroke-width="5"/><circle cx="${X(+r.Tc)}" cy="${Y(r.L)}" r="5" fill="${r.col}"/>`;
+   if(W>=520)o+=`<text x="${X(+r.Tc)+8}" y="${Y(r.L)+(r.i%2?14:-6)}" font-weight="700">${esc(r.c.name)} ${p2(r.Tc.getHours())}.${p2(r.Tc.getMinutes())}</text>`}
+  for(const h of r.hs)if(/заправ/i.test(h.n))o+=`<rect x="${X(+h.a)}" y="${Y(h.km)-4}" width="${Math.max(X(+h.b)-X(+h.a),3)}" height="8" fill="${r.col}" opacity=".55"/>`;
+ }
+ if(R[0].dl){const x=X(+R[0].dl);o+=`<line x1="${x}" x2="${x}" y1="${mt}" y2="${H-mb}" stroke="var(--brick)" stroke-width="2" stroke-dasharray="8 5"/><text x="${x-6}" y="${mt+14}" text-anchor="end" font-weight="700" fill="var(--brick)">строк</text>`}
+ s.innerHTML=o;
+ $('leg').innerHTML=R.map(r=>`<span><i style="background:${r.col}"></i>${esc(r.c.name)}: голова (суцільна), хвіст (пунктир), ${fk(r.Gk)} км</span>`).join('')+'<span>горизонтальні ділянки – привали; товста лінія вгорі – втягування в район</span>';
+}
+function out(){
+ const R=calc();save();
+ $('sub').textContent=(S.name?S.name+': ':'')+`${R.length} колон(и), ${R.reduce((a,r)=>a+r.N,0)} машин; строк зосередження ${ft(pd(S.dl))}`;
+ $('kpis').innerHTML=R.map(r=>`<div class="kp" style="--c:${r.col}"><h2>${esc(r.c.name)}</h2><div class="big">${r.Tc?p2(r.Tc.getHours())+'.'+p2(r.Tc.getMinutes()):'—'}</div>
+  <div class="row"><span>зосередження ${r.Tc?p2(r.Tc.getDate())+'.'+p2(r.Tc.getMonth()+1):''}</span><span class="${isNaN(r.res)?'':r.res>=0?'ok':'bad'}"><b style="color:inherit">${isNaN(r.res)?'строк не вказано':r.res>=0?'встигає, резерв '+fh(r.res):'запізнення '+fh(-r.res)}</b></span></div>
+  <div class="row"><span>маршрут <b>${fk(r.L)} км</b></span><span>машин <b>${r.N}</b></span><span>Гк <b>${fk(r.Gk)} км</b></span><span>Тм <b>${fh(r.Tm)}</b></span></div></div>`).join('');
+ const P=[['Протяжність маршруту, км',r=>fk(r.L)],['Кількість машин, од.',r=>r.N],['Глибина колони (з дистанціями), км',r=>(Math.round(r.Gk*10)/10).toLocaleString('uk-UA')],
+  ['Час руху D/V',r=>fhm(r.L/r.V)],['Привали, кількість / тривалість',r=>`${r.hs.length} / ${fk(r.tH)} год`],['Тривалість витягування до ВР',r=>fhm(r.tvy)],
+  ['ВР: голова / хвіст',r=>`${fhh(r.T0)} / ${ft(r.tail(0))}`],
+  ...S.rr.map(q=>[`${q.n}: голова / хвіст`,r=>num(q.km)<=r.L?`${fhh(r.head(num(q.km)))} / ${ft(r.tail(num(q.km)))}`:'не на маршруті']),
+  ['Тривалість втягування (Гк – Гр)/Vвт',r=>fhm(r.tvt)],['Тривалість маршу Тм = D/V + tпр + tвт',r=>fhm(r.Tm)],
+  ['Час зосередження (голова на ВР + Тм)',r=>ft(r.Tc),1],['Строк',r=>ft(r.dl)],
+  ['Висновок',r=>isNaN(r.res)?'—':r.res>=0?'встигає, резерв '+fhm(r.res):'НЕ встигає, запізнення '+fhm(-r.res),1]];
+ const P2=[['Початок висування до ВР (перший елемент)',r=>ft(r.exitT)],['Хвіст прибуває в кінцевий пункт маршруту',r=>ft(r.tail(r.L))],['Прибуття голови в район',r=>ft(r.Tend)],
+  ['Час проходження пункту колоною Гк/V',r=>fhm(r.tk)],['Середня швидкість з урахуванням привалів, км/год',r=>(Math.round(r.vf*10)/10).toLocaleString('uk-UA')],['Середньодобовий перехід, км/добу',r=>Math.round(r.day)]];
+ const prow=([n,f,b])=>`<tr class="${b?'b':''}"><td>${esc(n)}</td>${R.map(r=>{const v=String(r.T0?f(r):'—');return `<td class="${/НЕ встиг/.test(v)?'bad':/встигає/.test(v)?'ok':''}">${esc(v)}</td>`}).join('')}</tr>`;
+ $('pTitle').textContent='Основні показники маршу'+(S.name?' '+S.name:'');
+ $('tP').innerHTML=`<thead><tr><th>Показник</th>${R.map(r=>`<th>${esc(r.c.name)}</th>`).join('')}</tr></thead><tbody>${P.map(prow).join('')}<tr><td colspan="${R.length+1}" style="border:none;padding-top:12px"><i>Додатково</i></td></tr>${P2.map(prow).join('')}</tbody>`;
+ const RRs=S.rr.map(q=>({n:q.n,km:num(q.km)}));
+ $('mTitle').textContent='Розрахунок маршу'+(S.name?' '+S.name:'');
+ const ncol=4+2*(RRs.length+1)+2;
+ $('tM').innerHTML=`<thead><tr><th rowspan="2">Найменування елемента похідного порядку</th><th rowspan="2">Кількість машин, од.</th><th rowspan="2">Глибина колони, км</th><th rowspan="2">Дистанція, км</th><th colspan="2">ВР</th>${RRs.map(q=>`<th colspan="2">${esc(q.n)}</th>`).join('')}<th rowspan="2">Прибуття голови в район</th><th rowspan="2">Час зосередження</th></tr>
+  <tr>${'<th>голова</th><th>хвіст</th>'.repeat(RRs.length+1)}</tr></thead><tbody>${R.map(r=>`<tr class="cl"><td colspan="${ncol}">${esc(r.c.name)} (маршрут №${r.i+1})</td></tr>`+r.el.map(e=>(e.grp?`<tr class="gr"><td colspan="${ncol}">${esc(e.grp)}</td></tr>`:'')+
+   `<tr class="it"><td>${esc(e.n)}</td><td>${e.nv}</td><td>${e.dep.toFixed(2)}</td><td>${fk(e.dist)}</td>${tdT(e.a)}${tdT(e.b)}${RRs.map(q=>q.km<=r.L&&e.a?tdT(add(e.a,r.off(q.km)))+tdT(add(e.b,r.off(q.km))):'<td></td><td></td>').join('')}${tdT(e.a&&add(e.a,r.off(r.L)))}${tdT(e.b&&add(e.b,r.off(r.L)))}</tr>`).join('')).join('')}</tbody>`;
+ $('tables').innerHTML=R.map(r=>{
+  const ev=[{n:'Вихідний рубіж (ВР)',km:0,a:r.T0,b:r.tail(0)},...r.rr.map(q=>({n:q.n+(q.t?' – '+q.t:''),km:q.km,a:r.head(q.km),b:r.tail(q.km)})),
+   ...r.hs.map((h,j)=>({n:`Пр-${S.halts.findIndex(x=>num(x.km)===h.km)+1} (${fh(h.h).replace(' 00 хв','')}) – ${h.n}`,km:h.km,a:h.a,b:h.b?add(h.b,r.tk):null,halt:1})),
+   {n:'Район зосередження (кінець маршруту)',km:r.L,a:r.Tend,b:r.tail(r.L)}].sort((x,y)=>x.km-y.km||(x.halt?1:0)-(y.halt?1:0));
+  return `<div class="card"><h2>Рубежі і привали по маршруту: ${esc(r.c.name)}</h2><div class="scroll"><table><thead><tr><th>Рубіж, пункт</th><th class="n">км від ВР</th><th class="n">${'Голова'}</th><th class="n">Хвіст</th></tr></thead><tbody>
+  ${ev.map(e=>`<tr><td>${esc(e.n)}</td><td class="n">${fk(e.km)}</td><td class="n">${e.halt?'прибуття '+ft(e.a):ft(e.a)}</td><td class="n">${e.halt?'вихід '+ft(e.b):ft(e.b)}</td></tr>`).join('')}
+  <tr><td><b>Зосередження в районі</b></td><td class="n">${fk(r.L)}</td><td class="n" colspan="2"><b>${ft(r.Tc)}</b></td></tr></tbody></table></div>
+  <details style="margin-top:8px"><summary>Склад колони і висування (${r.c.els.length} елементів)</summary><div class="scroll"><table><thead><tr><th>Елемент</th><th class="n">Машин</th><th class="n">Глибина, км</th><th class="n">Дистанція, км</th><th class="n">Від ВР, км</th><th class="n">Початок висування</th><th class="n">Вхід у ВР</th></tr></thead><tbody>${r.el.map((e,k)=>`<tr><td>${esc(e.n)}</td><td class="n">${e.nv}</td><td class="n">${fk(e.dep)}</td><td class="n">${k?fk(e.dist):'—'}</td><td class="n">${num(e.r)>0?fk(num(e.r)):'—'}</td><td class="n">${ft(e.sv)}</td><td class="n">${ft(e.a)}</td></tr>`).join('')}</tbody></table></div></details></div>`}).join('');
+ $('form').innerHTML='<h2>Хід розрахунку</h2>'+R.map(r=>`<h3>${esc(r.c.name)}</h3>
+ <p>Гк = N·d + Σдист = ${r.N} × ${fk(r.d)} + ${fk(r.gaps)} = <code>${fk(r.Gk)} км</code></p>
+ <p>Час руху = D / V = ${fk(r.L)} / ${fk(r.V)} = <code>${fh(r.L/r.V)}</code>; привали до кінця маршруту – <code>${fh(r.tH)}</code></p>
+ <p>Витягування = ${r.vyMode?`хвіст на ВР − найраніший початок висування = ${ft(r.tail(0))} − ${ft(r.exitT)}`:`Гк / Vвит = ${fk(r.Gk)} / ${fk(S.Vvy)}`} = <code>${fh(r.tvy)}</code></p>
+ <p>Втягування = (Гк − Гр) / Vвт = (${fk(r.Gk)} − ${fk(r.Gr)}) / ${fk(r.Vvt)} = <code>${fh(r.tvt)}</code></p>
+ <p>Тм = ${fh(r.L/r.V)} + ${fh(r.tH)} + ${fh(r.tvt)} = <code>${fh(r.Tm)}</code>; зосередження = ${ft(r.T0)} + Тм = <code>${ft(r.Tc)}</code>${isNaN(r.res)?'':`; строк ${ft(r.dl)} → <code class="${r.res>=0?'ok':'bad'}">${r.res>=0?'резерв '+fh(r.res):'запізнення '+fh(-r.res)}</code>`}</p>`).join('');
+ $('gTitle').textContent=R.length&&R.every(r=>!isNaN(r.res))?(R.every(r=>r.res>=0)?`Графік маршу: усі колони зосереджуються до строку (найменший резерв ${fh(Math.min(...R.map(r=>r.res)))})`:'Графік маршу: є колони, що не встигають до строку'):'Графік маршу';
+ draw();schemeOut();
+}
+/* ===================== ПЕРЕВЕЗЕННЯ ЗАЛІЗНИЦЕЮ ===================== */
+const N11=[['З гусеничними машинами на табельному кріпленні, спільно з колісною технікою',2+40/60,3+20/60,2,2],
+ ['З гусеничними машинами, що не потребують приведення до габариту',3+20/60,4,2.5,2.75],
+ ['З артилерією (колісні тягачі)',2.5,3,1.75,2],['З артилерією (гусеничні тягачі)',3+20/60,4,2.5,2.75],
+ ['З колісними машинами масою до 24 т',3,3.5,2+20/60,2+40/60],['З колісними машинами масою понад 24 т',4,5,3,3.5],
+ ['З громіздким, довгомірним ОВТ, що потребує приведення до габариту',5,6,4,4.5],['З ОВТ і майном, що потребують застосування кранів',8,10,6.5,8.5]];
+const K11={l40:1.15,l50:1.25,dark:1.25,p2:0.85,p3:0.75};
+const TY=(id,n,m,k)=>({id,n,m,k});
+const TRX={g:{base:'ПВБ УМАНЬ',st1:'ЯРОВАТКА',st2:'МЕЖИРІЧ',area:'ВЕРБУВАТКА',dist:542,Vr:35,d1:25,d2:25,Vc:25,feed:30,dep:30,wait:30,dl:'2025-10-14T20:00',
+  stc:'36U 288798 5421735',route:'ГОРОДЕЦЬКЕ, КОЧУБІЇВКА, БОГАЧІВКА, ЯРОВАТКА',unitFull:'201 бригади оперативного призначення НГУ',apPos:'Командир 201 броп НГУ',apRank:'підполковник',apName:'Михайло БЕЖАНОВ',apDate:'____.____.2026',
+  s1Pos:'Перший заступник командира 201 броп - начальник штабу',s1Rank:'підполковник',s1Name:'Андрій ЧЕРНИХ',s2Pos:'Начальник служби ВОСО',s2Rank:'капітан',s2Name:'Вадим КОЗІН',
+  fix:'військова частина: шпори "Ш-137" – 2 компл., вкладиші повздовжні – 4 шт., типові бруски: упорні – 64 шт., бокові і направляючі – 32 шт., дріт – 450 кг;\nзалізниця: упорні, бокові і направляючі бруски – 310 шт., цвяхи – 100 кг.',
+  instr:'для встановлення торцевої апарелі вислати на станцію до 9.00 "____" ____________ 20___ року команду в кількості 40 чол.'},
+ w:{pm:52,cm:52,km:25,man:0.08,plm:21,pu:1.75,ku:1,plu:1.05,um:14,max:57,off:36,sol:87},
+ ovt:[TY('t1','Танки',41,1),TY('t2','БТОТ',32,1),TY('t3','БРЕМ',40,1),TY('t4','БММ',14,2),TY('t5','СБА',10.3,2),TY('t6','РПУ',10.3,2),TY('t7','САУ 152 мм',27,1),TY('t8','Гаубиці 152 мм',5.7,2),TY('t9','Гаубиці 122 мм',3.2,4),TY('t10','Гармати 85 мм',1.7,4),TY('t11','МТОіР-АТ',8.4,2),TY('t12','МРС',8.4,2),TY('t13','АПЗ',8.4,2),TY('t14','Санітарні',3.6,2),TY('t15','Легкові',1.6,3),TY('t16','Автобуси',8,1),TY('t17','Вантажні',8.4,2),TY('t18','Квадроцикли',0.5,4)],
+ ech:[{no:'2011',n:'тр',off:12,sol:106,kit:1,st:'',front:'торцева',row:2,dark:0,pts:1,start:'2025-10-13T13:30',wa:'вис. 263,3 (8819)',desc:'танки – 13, БТОТ, БРЕМ, БММ – 2, СБА – 2, РПУ; вантажні – 14, легкові – 2',c:{t1:13,t2:1,t3:1,t4:2,t5:2,t6:1,t15:2,t17:14,t18:2}},
+  {no:'2012',n:'1 ад',off:22,sol:193,kit:1,st:'',front:'бокова',row:3,dark:0,pts:2,start:'2025-10-13T13:30',wa:'зах. окол. ІВАНІВКА (9020)',desc:'85-мм гармати – 12; МТОіР-АТ, МРС, АПЗ – 2; вантажні – 28, легкові – 20, автобус, санітарна',c:{t10:12,t11:1,t12:1,t13:2,t14:1,t15:20,t16:1,t17:28}},
+  {no:'2013',n:'2 ад',off:23,sol:204,kit:1,st:'',front:'бокова',row:3,dark:1,pts:2,start:'',wa:'пн. окол. БОГАЧІВКА (8718)',desc:'122-мм гаубиці – 12; МТОіР-АТ, МРС, АПЗ – 2; вантажні – 28, легкові – 20, автобус, санітарна',c:{t9:12,t11:1,t12:1,t13:2,t14:1,t15:20,t16:1,t17:28}},
+  {no:'2014',n:'3 ад',off:23,sol:204,kit:1,st:'',front:'торцева',row:4,dark:1,pts:1,start:'',wa:'ур. ПЕНЕЖКОВА (8520)',desc:'152-мм САУ – 4, 152-мм гаубиці – 8; МТОіР-АТ, МРС, АПЗ – 2; вантажні – 33, легкові – 21, санітарна',c:{t7:4,t8:8,t11:1,t12:1,t13:2,t14:1,t15:21,t17:33}}]};
+let ecur=0;
+const fx=(x,d=2)=>isFinite(x)?(+x.toFixed(d)).toLocaleString('uk-UA'):'—';
+function trCalc(){const T=S.tr,g=T.g,w=T.w,ty=T.ovt,pos=v=>Math.max(num(v),1e-9);
+ const E=T.ech.map((e,i)=>{const cnt=ty.map(t=>num((e.c||{})[t.id]));const off=num(e.off),sol=num(e.sol),os=off+sol;
+  const mass=cnt.reduce((a,c,j)=>a+c*num(ty[j].m),0);
+  const cu=Math.ceil(off/pos(w.off)-1e-9),pl=Math.ceil(sol/pos(w.sol)-1e-9),kit=num(e.kit);
+  const pf=Math.ceil(cnt.reduce((a,c,j)=>a+(c?c/pos(ty[j].k):0),0)-1e-9);
+  const wag=cu+pl+kit+pf,ul=(cu+pl)*num(w.pu)+kit*num(w.ku)+pf*num(w.plu),len=ul*num(w.um);
+  const gross=mass+pf*num(w.plm)+pl*num(w.pm)+cu*num(w.cm)+kit*num(w.km)+os*num(w.man);
+  return {e,i,cnt,off,sol,os,mass,cu,pl,kit,pf,wag,ul,len,gross,ok:ul<=num(w.max)+1e-9}});
+ const last={},dl=pd(g.dl),Vc=pos(g.Vc);
+ for(const x of E){const e=x.e,row=Math.min(Math.max(Math.round(num(e.row)),1),8),side=e.front==='бокова'?1:0,lk=x.wag<=30?1:x.wag<=40?K11.l40:K11.l50;
+  x.row=row;x.side=side;x.hn=N11[row-1][1+side];
+  x.coef=lk*(+e.dark?K11.dark:1)*(+e.pts===2?K11.p2:+e.pts===3?K11.p3:1);x.tl=x.hn*x.coef;
+  const st=pd(e.start)||(last[e.front]?add(last[e.front],num(g.feed)/60):null);x.M=st;x.auto=!pd(e.start);
+  if(st){x.L=add(st,-num(g.wait)/60);x.K=add(x.L,-num(g.d1)/Vc);x.N=add(st,x.tl);x.O=add(x.N,num(g.dep)/60);x.P=add(x.O,num(g.dist)/pos(g.Vr));
+   const h=x.P.getHours();x.un=N11[row-1][3+side]*lk*((h>=18||h<6)?K11.dark:1);x.R=add(x.P,x.un);x.S=add(x.R,num(g.d2)/Vc);
+   x.res=dl?(dl-x.S)/3600e3:NaN;last[e.front]=x.N}}
+ return E}
+const sel=(attr,val,opts)=>`<select ${attr}>${opts.map(([v,l])=>`<option value="${esc(v)}" ${String(v)===String(val)?'selected':''}>${esc(l)}</option>`).join('')}</select>`;
+function trIn(){const T=S.tr,g=T.g,w=T.w;
+ for(const el of document.querySelectorAll('[data-tg]'))el.value=g[el.dataset.tg]??'';
+ for(const el of document.querySelectorAll('[data-tw]'))el.value=w[el.dataset.tw]??'';
+ if(ecur>=T.ech.length)ecur=Math.max(T.ech.length-1,0);
+ $('etabs').innerHTML=T.ech.map((e,i)=>`<button type="button" data-etab="${i}" class="${i===ecur?'on':''}">${esc(e.no||'Ешелон '+(i+1))} ${esc(e.n||'')}</button>`).join('')+'<button type="button" id="aEch">+ ешелон</button>';
+ const e=T.ech[ecur];
+ $('eEd').innerHTML=!e?'<p class="note">Додайте ешелон.</p>':`<div class="g2">
+  <div><label for="eNo">№ військового ешелону</label><input id="eNo" data-te="no" value="${esc(e.no)}"></div>
+  <div><label for="eN">Підрозділи в ешелоні</label><input id="eN" data-te="n" value="${esc(e.n)}"></div>
+  <div><label for="eOf">Офіцери, осіб</label><input id="eOf" data-te="off" type="number" min="0" value="${esc(e.off)}"></div>
+  <div><label for="eSo">Сержанти, солдати, осіб</label><input id="eSo" data-te="sol" type="number" min="0" value="${esc(e.sol)}"></div>
+  <div><label for="eKi">Вагонів під кухню</label><input id="eKi" data-te="kit" type="number" min="0" value="${esc(e.kit)}"></div>
+  <div><label for="eSt">Станція завантаження</label><input id="eSt" data-te="st" value="${esc(e.st)}" placeholder="${esc(T.g.st1)}"></div>
+  <div><label for="eFr">Фронт навантаження</label>${sel('id="eFr" data-te="front"',e.front,[['торцева','торцева платформа'],['бокова','бокова платформа']])}</div>
+  <div><label for="ePt">Точок заїзду</label>${sel('id="ePt" data-te="pts"',e.pts,[[1,'1'],[2,'2 (−15 %)'],[3,'3 (−25 %)']])}</div>
+  <div class="w"><label for="eRw">Тип ешелону (рядок Додатка 11)</label>${sel('id="eRw" data-te="row"',e.row,N11.map((r,i)=>[i+1,(i+1)+' – '+r[0]]))}</div>
+  <div><label for="eDk">Навантаження в темний час</label>${sel('id="eDk" data-te="dark"',e.dark,[[0,'ні'],[1,'так (+25 %)']])}</div>
+  <div><label for="eSs">Початок навантаження</label><input id="eSs" data-te="start" type="datetime-local" value="${esc(e.start)}"></div>
+  <div class="w"><label for="eWa">Район очікування (для плану навантаження)</label><input id="eWa" data-te="wa" value="${esc(e.wa??'')}" placeholder="напр. пн. окол. БОГАЧІВКА (8718)"></div>
+  <div class="w"><label for="eDs">Склад ешелону в плані (необов'язково)</label><input id="eDs" data-te="desc" value="${esc(e.desc??'')}" placeholder="${esc(trDesc(e))}"></div>
+  <h3 class="w" style="margin:6px 0 0">Для плану навантаження ешелону (Додаток 10)</h3>
+  <div><label for="eTk">Колія навантаження</label><input id="eTk" data-te="track" value="${esc(e.track??'')}" placeholder="напр. 3"></div>
+  <div><label for="eTr">Номер поїзда</label><input id="eTr" data-te="train" value="${esc(e.train??'')}"></div>
+  <div class="w"><label for="eCh">Начальник ешелону (звання, ініціали, прізвище)</label><input id="eCh" data-te="chief" value="${esc(e.chief??'')}"></div>
+  <div class="w"><label for="eDu">Черговий по ешелону</label><input id="eDu" data-te="duty" value="${esc(e.duty??'')}"></div>
+  <div class="w"><label for="eGu">Караул</label><input id="eGu" data-te="guard" value="${esc(e.guard??'')}" placeholder="Караул від підрозділу ___ у складі ___ осіб на ___ пости."></div>
+  <div class="w"><label for="eTm">Вантажно-розвантажувальні команди – рядок на команду: вагони; начальник; склад; підрозділ</label><textarea id="eTm" data-te="teams" rows="3" placeholder="${esc(autoTeams(e))}">${esc(e.teams??'')}</textarea></div>
+  <p class="note w" style="margin:0">Порожній «Початок навантаження» – після попереднього ешелону на тому ж фронті + подача рухомого складу.</p></div>
+  <h3>Озброєння та військова техніка, од.</h3>
+  <div class="g2 g3">${T.ovt.map(t=>`<div><label for="c_${esc(t.id)}">${esc(t.n)}</label><input id="c_${esc(t.id)}" data-tc="${esc(t.id)}" type="number" min="0" value="${esc((e.c||{})[t.id]??'')}"></div>`).join('')}</div>
+  <div class="acts" style="margin-top:8px"><button type="button" class="sm" id="dEch">Видалити ешелон</button></div>`;
+ $('tOv').innerHTML=T.ovt.map((t,i)=>`<tr><td><input data-to="${i}" data-k="n" value="${esc(t.n)}" aria-label="Тип ОВТ ${i+1}"></td><td><input data-to="${i}" data-k="m" type="number" step="0.1" min="0" value="${esc(t.m)}" aria-label="${esc(t.n)}, маса"></td><td><input data-to="${i}" data-k="k" type="number" step="1" min="1" value="${esc(t.k)}" aria-label="${esc(t.n)}, на платформу"></td><td><button class="x" type="button" data-dto="${i}" aria-label="Видалити тип">×</button></td></tr>`).join('');
+}
+function trOut(){const T=S.tr,g=T.g,w=T.w,ty=T.ovt,E=trCalc(),dl=pd(g.dl),nm=S.name?' '+S.name:'';
+ const sum=f=>E.reduce((a,x)=>a+f(x),0),bl=v=>v?fx(v):'';
+ $('trK').innerHTML=E.map(x=>`<div class="kp" style="--c:${COLORS[x.i%COLORS.length]}"><h2>Ешелон ${esc(x.e.no)} · ${esc(x.e.n)}</h2><div class="big">${x.S?fhh(x.S):'—'}</div>
+  <div class="row"><span>прибуття в р-н ${esc(g.area)} ${x.S?p2(x.S.getDate())+'.'+p2(x.S.getMonth()+1):''}</span><span class="${isNaN(x.res)?'':x.res>=0?'ok':'bad'}"><b style="color:inherit">${!x.S?'вкажіть початок навантаження':isNaN(x.res)?'строк не вказано':x.res>=0?'встигає, резерв '+fhm(x.res):'НЕ встигає, запізнення '+fhm(-x.res)}</b></span></div>
+  <div class="row"><span>вагонів <b>${x.wag}</b></span><span>довжина <b>${fx(x.ul)} ум. ваг.</b></span><span class="${x.ok?'':'bad'}"><b style="color:inherit">${x.ok?'довжина в нормі':'перевищення довжини'}</b></span></div></div>`).join('');
+ $('teTitle').textContent=`Розрахунок на перевезення${nm} залізничним транспортом по ешелонах`;
+ $('tE').innerHTML=`<thead><tr><th rowspan="2">№ військового ешелону</th><th rowspan="2">Підрозділи, які входять до ешелону</th><th colspan="3">Особовий склад</th><th colspan="${ty.length}">Озброєння та військова техніка, од.</th><th rowspan="2">Загальна маса ОВТ, т</th><th colspan="5">Необхідна кількість вагонів</th><th rowspan="2">Довжина потяга, ум. ваг.</th><th rowspan="2">Довжина потяга, м</th><th rowspan="2">Маса потяга брутто, т</th><th rowspan="2">Станція завантаження</th><th rowspan="2">Перевірка довжини</th></tr>
+ <tr><th>офіцери</th><th>сержанти, солдати</th><th>Всього о/с</th>${ty.map(t=>`<th>${esc(t.n)}</th>`).join('')}<th>купейних (офіцери)</th><th>плацкартних</th><th>під кухню</th><th>платформ</th><th>усього</th></tr></thead>
+ <tbody>${E.map(x=>`<tr><td>${esc(x.e.no)}</td><td>${esc(x.e.n)}</td><td>${bl(x.off)}</td><td>${bl(x.sol)}</td><td>${x.os}</td>${x.cnt.map(c=>`<td>${bl(c)}</td>`).join('')}<td>${fx(x.mass)}</td><td>${x.cu}</td><td>${x.pl}</td><td>${x.kit}</td><td>${x.pf}</td><td>${x.wag}</td><td>${fx(x.ul)}</td><td>${fx(x.len)}</td><td>${fx(x.gross)}</td><td>${esc(x.e.st||g.st1)}</td><td class="${x.ok?'':'bad'}">${x.ok?'норма':'перевищення'}</td></tr>`).join('')}
+ <tr class="b"><td></td><td>Всього</td><td>${sum(x=>x.off)}</td><td>${sum(x=>x.sol)}</td><td>${sum(x=>x.os)}</td>${ty.map((t,j)=>`<td>${bl(sum(x=>x.cnt[j]))}</td>`).join('')}<td>${fx(sum(x=>x.mass))}</td><td>${sum(x=>x.cu)}</td><td>${sum(x=>x.pl)}</td><td>${sum(x=>x.kit)}</td><td>${sum(x=>x.pf)}</td><td>${sum(x=>x.wag)}</td><td>${fx(sum(x=>x.ul))}</td><td>${fx(sum(x=>x.len))}</td><td>${fx(sum(x=>x.gross))}</td><td></td><td></td></tr></tbody>`;
+ const offT=sum(x=>x.off),solT=sum(x=>x.sol),kitT=sum(x=>x.kit);
+ const zr=[['Особовий склад (офіцери)',offT,num(w.man),'Купейний',num(w.cm),num(w.off),num(w.pu)],['Особовий склад (сержанти, солдати)',solT,num(w.man),'Плацкартний (ЖНК)',num(w.pm),num(w.sol),num(w.pu)],
+  ...ty.map((t,j)=>[t.n,sum(x=>x.cnt[j]),num(t.m),'П. 4 осн',num(w.plm),num(t.k),num(w.plu)]).filter(r=>r[1]>0),['Вагони під кухні',kitT,0,'Критий',num(w.km),1,num(w.ku)]]
+  .map(([n,q,m,vk,vm,k,u])=>{const f=q&&k?q/k:0;return {n,q,m,vk,vm,k,f,ul:f*u,tot:q*m+f*vm}});
+ const zf=zr.reduce((a,r)=>a+r.f,0),zu=zr.reduce((a,r)=>a+r.ul,0),zt=zr.reduce((a,r)=>a+r.tot,0),ulE=sum(x=>x.ul);
+ $('tzTitle').textContent=`Розрахунок перевезення залізничним транспортом${nm} – за формою зразка`;
+ $('tZ').innerHTML=`<thead><tr><th>Сили та засоби</th><th>Кількість</th><th>Вага, т</th><th>Вид вагона</th><th>Вага вагона, т</th><th>Норма загрузки, од.</th><th>Кількість вагонів фізичних</th><th>Кількість вагонів умовних</th><th>Загальна вага, т</th></tr></thead><tbody>
+ ${zr.map(r=>`<tr><td>${esc(r.n)}</td><td>${r.q}</td><td>${fx(r.m)}</td><td>${esc(r.vk)}</td><td>${fx(r.vm)}</td><td>${fx(r.k)}</td><td>${fx(r.f)}</td><td>${fx(r.ul)}</td><td>${fx(r.tot)}</td></tr>`).join('')}
+ <tr class="b"><td>Всього</td><td>${zr.reduce((a,r)=>a+r.q,0)}</td><td></td><td></td><td></td><td></td><td>${fx(zf)}</td><td>${fx(zu)}</td><td>${fx(zt)}</td></tr>
+ <tr><td>Фізичних вагонів з урахуванням округлення по ешелонах</td><td></td><td></td><td></td><td></td><td></td><td>${sum(x=>x.wag)}</td><td>${fx(ulE)}</td><td>${fx(sum(x=>x.gross))}</td></tr>
+ <tr><td>Кількість військових ешелонів (гранична довжина ${fx(num(w.max))} ум. ваг.)</td><td></td><td></td><td></td><td></td><td></td><td>${Math.ceil(ulE/Math.max(num(w.max),1)-1e-9)}</td><td colspan="2">прийнято – ${E.length}</td></tr></tbody>`;
+ $('tgTitle').textContent=`Графік завантаження, руху та розвантаження ешелонів${nm}`;
+ $('tG').innerHTML=`<thead><tr><th>№ ешелону</th><th>Підрозділ</th><th>Фронт</th><th>Рядок Дод. 11</th><th>Вагонів</th><th>Темний час</th><th>Точок заїзду</th><th>Норма навантаження</th><th>Коефіцієнт</th><th>Тривалість навантаження</th><th>Вихід з ${esc(g.base)}</th><th>Прибуття в район очікування</th><th>Початок навантаження</th><th>Кінець навантаження</th><th>Відправлення</th><th>Прибуття на ст. ${esc(g.st2)}</th><th>Тривалість розвантаження</th><th>Кінець розвантаження</th><th>Прибуття в р-н ${esc(g.area)}</th><th>Строк (${dl?ft(dl):'—'})</th></tr></thead><tbody>
+ ${E.map(x=>`<tr><td>${esc(x.e.no)}</td><td>${esc(x.e.n)}</td><td>${esc(x.e.front)}</td><td>${x.row}</td><td>${x.wag}</td><td>${+x.e.dark?'так':'ні'}</td><td>${num(x.e.pts)||1}</td><td>${fhm(x.hn)}</td><td>${x.coef.toLocaleString('uk-UA',{maximumFractionDigits:4})}</td><td>${fhm(x.tl)}</td>${tdT(x.K)}${tdT(x.L)}${tdT(x.M)}${tdT(x.N)}${tdT(x.O)}${tdT(x.P)}<td>${x.M?fhm(x.un):'—'}</td>${tdT(x.R)}${tdT(x.S)}<td class="${isNaN(x.res)?'':x.res>=0?'ok':'bad'}">${!x.S||isNaN(x.res)?'—':x.res>=0?'встигає, резерв '+fhm(x.res):'НЕ встигає, запізнення '+fhm(-x.res)}</td></tr>`).join('')}</tbody>`;
+ planOut(E);d10Out(E);
+ const R2=E.filter(x=>x.S);
+ $('trSub').textContent=`${E.length} ешелон(и), ${sum(x=>x.wag)} вагонів, ${fx(sum(x=>x.ul))} ум. ваг.`+(R2.length?`; останній прибуває в р-н ${g.area} ${ft(new Date(Math.max(...R2.map(x=>+x.S))))}`:'');
+}
+function trDesc(e){const parts=S.tr.ovt.map(t=>{const c=num((e.c||{})[t.id]);if(!c)return '';const n=/^[А-ЯІЇЄҐA-Z]{2,}/.test(t.n)?t.n:t.n.toLowerCase();return c>1?n+' – '+c:n}).filter(Boolean);return parts.join(', ')}
+const dt=d=>d?`${p2(d.getHours())}.${p2(d.getMinutes())}`:'—';
+function planOut(E){const g=S.tr.g;
+ $('plAp').innerHTML=`ЗАТВЕРДЖУЮ<br>${esc(g.apPos)}<br>${esc(g.apRank)}<br><span style="display:inline-block;margin-left:120px">${esc(g.apName)}</span><br>${esc(g.apDate)}`;
+ $('plT').innerHTML=`ПЛАН НАВАНТАЖЕННЯ<br>${esc(g.unitFull)}`;
+ const stTxt=x=>{const st=x.e.st||g.st1;return `Ст. «${st}»${g.stc&&!x.e.st?` (${g.stc})`:''}, ${x.e.front} рампа; з ${g.base}${g.route?': '+g.route:''} (${fk(num(g.d1))} км)`};
+ $('tL').innerHTML=`<thead><tr><th rowspan="2">№№ ешел.</th><th rowspan="2">Найменування частин (підрозділів), що входять до складу ешелону</th><th rowspan="2">Люд- ваг.</th><th rowspan="2">Ваг. під кух.</th><th rowspan="2">4-х вісн. ваг.</th><th rowspan="2">Усього (ум. ваг.)</th><th rowspan="2">Станції завантаження і маршрут виходу до них</th><th colspan="2">Час</th><th rowspan="2">Район очік. і час їх заняття</th></tr><tr><th>Поч.</th><th>Кін.</th></tr></thead><tbody>${E.map(x=>{const d=(x.e.desc||'').trim()||trDesc(x.e);return `<tr><td class="tx">${esc(x.e.no)}</td><td>${esc(x.e.n)}${d?' ('+esc(d)+')':''}</td><td>${x.cu+x.pl}</td><td>${x.kit}</td><td>${x.pf}</td><td>${Math.ceil(x.ul-1e-9)}</td><td class="nb">${esc(stTxt(x))}</td><td class="tx">${dt(x.M)}</td><td class="tx">${dt(x.N)}</td><td class="tx">${esc(x.e.wa||'—')}<br>${dt(x.L)}</td></tr>`}).join('')}${E.length?(()=>{const sm=f=>E.reduce((q,x)=>q+f(x),0),Ms=E.filter(x=>x.M),Ns=E.filter(x=>x.N),st=[...new Set(E.map(x=>x.e.st||g.st1))];
+  const t0=Ms.length?new Date(Math.min(...Ms.map(x=>+x.M))):null,t1=Ns.length?new Date(Math.max(...Ns.map(x=>+x.N))):null;
+  return `<tr class="tot"><td class="tx">Всього</td><td>${E.length} ешелон${E.length%10===1&&E.length%100!==11?'':E.length%10>=2&&E.length%10<=4&&(E.length%100<12||E.length%100>14)?'и':'ів'}: ${sm(x=>x.os)} осіб (офіцерів – ${sm(x=>x.off)}), ОВТ – ${sm(x=>x.cnt.reduce((a,c)=>a+c,0))} од.; вагонів усього – ${sm(x=>x.wag)}</td><td>${sm(x=>x.cu+x.pl)}</td><td>${sm(x=>x.kit)}</td><td>${sm(x=>x.pf)}</td><td>${sm(x=>Math.ceil(x.ul-1e-9))}</td><td class="nb">${esc(st.map(z=>'ст. «'+z+'»').join(', '))}</td><td class="tx">${t0?dtd(t0):'—'}</td><td class="tx">${t1?dtd(t1):'—'}</td><td class="tx">Тривалість навантаження – ${t0&&t1?fhm((t1-t0)/3600e3):'—'}</td></tr>`})():''}</tbody>`;
+ $('plS').innerHTML=[[g.s1Pos,g.s1Rank,g.s1Name],[g.s2Pos,g.s2Rank,g.s2Name]].filter(r=>r.some(Boolean)).map(([a,b,c])=>`<p>${esc(a)}<br>${esc(b)}<span style="float:right;margin-right:12%">${esc(c)}</span></p>`).join('')}
+function trainOf(x){const T=S.tr,w=T.w,P=[];let cur=null;
+ const ord=T.ovt.map((t,j)=>({t,c:x.cnt[j],k:Math.max(num(t.k),1)})).filter(o=>o.c>0);
+ for(const o of [...ord].sort((p,q)=>p.k-q.k))for(let u=0;u<o.c;u++){const f=1/o.k;cur=P.find(p=>p.cap+1e-9>=f);if(!cur){cur={cap:1,it:{}};P.push(cur)}cur.cap-=f;cur.it[o.t.n]=(cur.it[o.t.n]||0)+1}
+ const pl=P.map(p=>({t:'пл',c:Object.entries(p.it).map(([n,c])=>c>1?n+' – '+c:n).join(', ')}));
+ const ps=[];let o=x.off,s=x.sol;for(let i=0;i<x.cu;i++){const q=Math.min(o,Math.max(num(w.off),1));o-=q;ps.push({t:'пас',c:'офіцери – '+q})}
+ for(let i=0;i<x.pl;i++){const q=Math.min(s,Math.max(num(w.sol),1));s-=q;ps.push({t:'пас',c:'о/с – '+q})}
+ const kx=Array.from({length:x.kit},()=>({t:'кх',c:'кухня'}));const h=Math.ceil(pl.length/2);
+ return [...pl.slice(0,h),...ps,...kx,...pl.slice(h)].map((v,i)=>({...v,n:i+1}))}
+function autoTeams(e){const x=trCalc().find(q=>q.e===e);return autoTeamsN(x?trainOf(x).length:0)}
+function autoTeamsN(n){if(!n)return '';const g=Math.ceil(n/11),sz=Math.ceil(n/g),L=[];for(let a=1;a<=n;a+=sz)L.push(`${a}–${Math.min(n,a+sz-1)}; ; ; `);return L.join('\n')}
+function teamsOf(x){const t=String(x.e.teams||'').trim()||autoTeamsN(trainOf(x).length);return t.split('\n').map(l=>l.split(';').map(z=>z.trim())).filter(r=>r.some(Boolean)).map(r=>[r[0]||'',r[1]||'',r[2]||'',r[3]||''])}
+const dtd=d=>d?`${dt(d)} ${p2(d.getDate())}.${p2(d.getMonth()+1)}.${d.getFullYear()}`:'____';
+function d10Data(x){const g=S.tr.g,e=x.e;return {no:e.no,wag:trainOf(x),
+ lines:[['1. Місце навантаження',`ст. «${e.st||g.st1}»${e.track?', колія № '+e.track:''}, ${e.front} ${/ і /.test(e.front)?'рампи':'рампа'}`,'(станція, колія)'],['2. Початок навантаження',dtd(x.M),'(час, дата)'],['Кінець навантаження',dtd(x.N),'(час, дата)'],['3. Відправлення поїзда з військовим ешелоном',dtd(x.O)+(e.train?', поїзд № '+e.train:', поїзд № ____'),'(час, дата і номер поїзда)']],
+ fix:g.fix||'',instr:g.instr||'',teams:teamsOf(x),duty:e.duty||'',guard:e.guard||'Караул від підрозділу ___ у складі ___ осіб на ___ пости.',chief:e.chief||''}}
+function allX(E){const T=S.tr,w=T.w,a=T.allx||{},sm=f=>E.reduce((p,x)=>p+f(x),0);
+ const cnt=T.ovt.map((_,j)=>sm(x=>x.cnt[j])),off=sm(x=>x.off),sol=sm(x=>x.sol),kit=sm(x=>x.kit);
+ const t=k=>E.filter(x=>x[k]).map(x=>+x[k]),mn=k=>t(k).length?new Date(Math.min(...t(k))):null,mx=k=>t(k).length?new Date(Math.max(...t(k))):null;
+ const st=[...new Set(E.map(x=>x.e.st||T.g.st1))];
+ return {i:'all',e:{no:a.no||E.map(x=>x.e.no).join(', '),st:st.join('», «'),front:[...new Set(E.map(x=>x.e.front))].join(' і '),track:a.track,train:a.train,chief:a.chief,duty:a.duty,guard:a.guard,teams:a.teams},
+  cnt,off,sol,os:off+sol,kit,cu:Math.ceil(off/Math.max(num(w.off),1)-1e-9),pl:Math.ceil(sol/Math.max(num(w.sol),1)-1e-9),M:mn('M'),N:mx('N'),O:mx('O'),sepW:sm(x=>x.wag)}}
+function d10In(){const v=$('d10Sel').value,a=S.tr.allx=S.tr.allx||{};
+ $('d10In').innerHTML=v!=='all'?'':`<div class="g2" style="margin-bottom:12px"><p class="note w" style="margin:0">Усі ешелони рахуються як один транспорт: ОВТ і особовий склад розміщуються по вагонах разом, нумерація вагонів наскрізна.</p>
+ <div><label for="xNo">№ ешелону (транспорту)</label><input id="xNo" data-tx="no" value="${esc(a.no??'')}" placeholder="${esc(S.tr.ech.map(e=>e.no).join(', '))}"></div>
+ <div><label for="xTk">Колія</label><input id="xTk" data-tx="track" value="${esc(a.track??'')}"></div>
+ <div><label for="xTr">Номер поїзда</label><input id="xTr" data-tx="train" value="${esc(a.train??'')}"></div>
+ <div><label for="xCh">Начальник ешелону</label><input id="xCh" data-tx="chief" value="${esc(a.chief??'')}"></div>
+ <div><label for="xDu">Черговий по ешелону</label><input id="xDu" data-tx="duty" value="${esc(a.duty??'')}"></div>
+ <div><label for="xGu">Караул</label><input id="xGu" data-tx="guard" value="${esc(a.guard??'')}" placeholder="Караул від підрозділу ___ у складі ___ осіб на ___ пости."></div>
+ <div class="w"><label for="xTm">Вантажно-розвантажувальні команди – рядок на команду: вагони; начальник; склад; підрозділ</label><textarea id="xTm" data-tx="teams" rows="3">${esc(a.teams??'')}</textarea></div></div>`}
+function d10Sum(E){const R=E.map(x=>{const w=trainOf(x),c=t=>w.filter(q=>q.t===t).length;return {no:x.e.no,n:x.e.n,pl:c('пл'),ps:c('пас'),kx:c('кх'),all:w.length,os:x.os,ovt:x.cnt.reduce((a,b)=>a+b,0),M:x.M,N:x.N,O:x.O,tm:teamsOf(x).length}});
+ const S2=k=>R.reduce((a,r)=>a+r[k],0),mn=k=>{const v=R.filter(r=>r[k]).map(r=>+r[k]);return v.length?new Date(Math.min(...v)):null},mx=k=>{const v=R.filter(r=>r[k]).map(r=>+r[k]);return v.length?new Date(Math.max(...v)):null};
+ return {R,T:{pl:S2('pl'),ps:S2('ps'),kx:S2('kx'),all:S2('all'),os:S2('os'),ovt:S2('ovt'),M:mn('M'),N:mx('N'),O:mx('O'),tm:S2('tm')}}}
+function d10SumHtml(E){const {R,T}=d10Sum(E);return `<table id="tD10" class="pt"><thead><tr><th>№ ешелону</th><th>Підрозділи</th><th>Платформ</th><th>Пасажирських</th><th>Кухонь</th><th>Усього вагонів</th><th>Особовий склад, осіб</th><th>ОВТ, од.</th><th>Початок навантаження</th><th>Кінець навантаження</th><th>Відправлення</th><th>Вантажно-розвант. команд</th></tr></thead><tbody>
+ ${R.map(r=>`<tr><td class="tx">${esc(r.no)}</td><td>${esc(r.n)}</td><td>${r.pl}</td><td>${r.ps}</td><td>${r.kx}</td><td>${r.all}</td><td>${r.os}</td><td>${r.ovt}</td>${tdT(r.M)}${tdT(r.N)}${tdT(r.O)}<td>${r.tm}</td></tr>`).join('')}
+ <tr class="b"><td></td><td>Усього (${R.length} ешелон${R.length===1?'':R.length<5?'и':'ів'})</td><td>${T.pl}</td><td>${T.ps}</td><td>${T.kx}</td><td>${T.all}</td><td>${T.os}</td><td>${T.ovt}</td>${tdT(T.M)}${tdT(T.N)}${tdT(T.O)}<td>${T.tm}</td></tr></tbody></table>
+ <p class="note">Початок – найраніший початок навантаження, кінець і відправлення – найпізніші по всіх ешелонах.</p>`}
+function d10Block(){const E=trCalc(),v=$('d10Sel').value||'all',x=v==='all'?allX(E):E[+v]||allX(E);return {k:'d10',d:d10Data(x),sheet:'Додаток 10'}}
+function d10Out(E){const sel=$('d10Sel'),v=sel.value||'all';sel.innerHTML=`<option value="all">Усі ешелони разом</option>`+E.map(x=>`<option value="${x.i}">№ ${esc(x.e.no)} ${esc(x.e.n)}</option>`).join('');sel.value=v==='all'||E[+v]?v:'all';
+ if(!E.length){$('d10').innerHTML='';return}
+ if(sel.value==='all'){$('d10').innerHTML=d10Html(allX(E));return}
+ $('d10').innerHTML=d10Html(E[+sel.value])}
+function d10Html(x){const g=S.tr.g,d=d10Data(x),cmp=x.i==='all'&&x.sepW?` Окремими ешелонами було б ${x.sepW} вагонів.`:'';
+ return `<div class="ap">ЗАТВЕРДЖУЮ<br>${esc(g.apPos)}<br>${esc(g.apRank)}<br><span style="display:inline-block;margin-left:120px">${esc(g.apName)}</span><br>${esc(g.apDate)}</div>
+ <div class="ptl"><b>ПЛАН НАВАНТАЖЕННЯ</b><br>військового ешелону (транспорту) № ${esc(d.no)}</div><h4>І. Схема складу поїзда</h4>
+ <div class="scroll"><div class="tw">${d.wag.map(w=>`<div class="wg"><span class="n">${w.n}</span><span class="t">${w.t}</span><span class="c">${esc(w.c)}</span></div>`).join('')}</div></div>
+ <p class="note">Склад поїзда: ${d.wag.length} вагонів (платформи – ${d.wag.filter(w=>w.t==='пл').length}, пасажирські – ${d.wag.filter(w=>w.t==='пас').length}, кухні – ${d.wag.filter(w=>w.t==='кх').length}). Розміщення ОВТ на платформах – за нормами завантаження; уточнюється з військовим комендантом.${cmp}</p>
+ <h4>ІІ. Відомості про навантаження військового ешелону</h4>${d.lines.map(([a,b])=>`<p class="ln">${esc(a)}: <b>${esc(b)}</b></p>`).join('')}
+ <p class="ln">4. Для кріплення озброєння і військової техніки військового ешелону на рухомому складі надає:<br>${esc(d.fix).replace(/\n/g,'<br>')}</p><p class="ln">5. Вказівки начальнику військового ешелону:<br>${esc(d.instr)}</p>
+ <p class="ln">Військовий комендант комендатури військових сполучень залізничної дільниці та станції ____________________<br>__________________________________________ (військове звання, підпис, ініціали та прізвище)<br>«___» _____________ 20___ року</p>
+ <h4>ІІІ. Вантажно-розвантажувальні команди</h4><table><thead><tr><th>Порядкові номери вагонів</th><th>Начальник команди (військове звання, прізвище)</th><th>Склад команди, чол.</th><th>Від якого підрозділу призначаються</th></tr></thead><tbody>${d.teams.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>
+ <h4>ІV. Добовий наряд на першу добу прямування</h4><p class="ln">Черговий по військовому ешелону: <b>${esc(d.duty)||'______________________'}</b></p><p class="ln">${esc(d.guard)}</p>
+ <p class="ln">Начальник військового ешелону: <b>${esc(d.chief)||'______________________'}</b> (військове звання, підпис, ініціали та прізвище)<br>«____» _____________ 20___ року</p>`}
+function trAll(){for(const k in TRX.g)if(S.tr.g[k]===undefined)S.tr.g[k]=TRX.g[k];trIn();trOut();d10In()}
+function setMode(m){S.mode=m;try{navSync()}catch(e){}const t=m==='tr';$('mw').hidden=t;$('mfull').hidden=t;$('tw').hidden=!t;$('mM').classList.toggle('on',!t);$('mT').classList.toggle('on',t);
+ $('h1').textContent=t?'Розрахунок на перевезення':'Розрахунок маршу';$('sub').hidden=t;$('trSub').hidden=!t;save()}
+EX.tr=TRX;
+/* ===================== ПОБУДОВА ПОХІДНОГО ПОРЯДКУ ===================== */
+const ICONS=[['inf','піхота (підрозділ оп. призначення)'],['mech','механізований (боп, ГПЗ, ТПЗ)'],['recon','розвідка'],['sniper','снайпери'],['at','протитанковий'],['ad','зенітний ракетний'],['uav','безпілотні системи'],['art','артилерія'],['rocket','реактивна артилерія'],['ew','РЕБ'],['eng','інженерний / ЗЗР / бп'],['sig','зв\'язок'],['cp','пункт управління (прапорець)'],['trans','автомобільний'],['supply','забезпечення (МТЗ)'],['maint','технічне обслуговування'],['med','медичний'],['fire','пожежний']];
+const ECHS=[['','—'],['відд','відділення ●'],['взв','взвод ●●●'],['р','рота, батарея I'],['б','батальйон, дивізіон II'],['п','полк III'],['бр','бригада X']];
+const ECHT={'відд':'●','взв':'●●●','р':'I','б':'II','п':'III','бр':'X'};
+const BAND=new Set(['trans','supply','maint','med','fire']);
+function symDef(e){const n=String(e.n||''),l=n.replace(/\s*\(без[^)]*\)/,'').trim().toLowerCase(),g=String(e.grp||'').toLowerCase(),N=(String(S.name||'').match(/\d+/)||[''])[0];
+ const top=/гпз/.test(l)?'ГПЗ':/тпз/.test(l)?'ТПЗ':/загін забезпечення|ззр/.test(l)?'ЗЗР':/розвідувальн/.test(l)?'РО':'';
+ const R=[[/ппу|окп|ткп|кшм|пункт управл/,'cp'],[/ррсп|розвід/,'recon'],[/рссп|снайпер/,'sniper'],[/птк|протитанк/,'at'],[/зрадн|зенітн|ппо/,'ad'],[/ббс|бпла|безпілот|бпс/,'uav'],[/реб|радіоелектрон/,'ew'],[/реабатр|реактивн/,'rocket'],[/буар|артил|адн|мінбатр|мінометн/,'art'],[/ззр|загін забезпечення|^бп(?![а-яіїєґ])|бп \(|інженер|сапер/,'eng'],[/мед|^мп(?![а-яіїєґ])/,'med'],[/пожеж/,'fire'],[/зв.яз|вузол/,'sig'],[/взвод аб|(?<![а-яіїєґ])аб(?![а-яіїєґ])|автомобіл/,'trans'],[/взвод бз|(?<![а-яіїєґ])бз(?![а-яіїєґ])|постачан|забезпеченн/,'supply'],[/ремонт|рвб|рмв|тех/,'maint'],[/боп|бмп|мех|гпз|тпз|охорона/,'mech']];
+ const ic=(R.find(([re])=>re.test(l))||[0,'inf'])[1];
+ const ech=ic==='cp'?'':/взвод|взв(?![а-яіїєґ])|тпз|ззр|загін|пожежний|медичний пункт|^пв(?![а-яіїєґ])|^мп(?![а-яіїєґ])/.test(l)?'взв':/бригад/.test(l)?'бр':/полк/.test(l)?'п':/боп|батальйон|дивізіон|зрадн|ббс|^бп(?![а-яіїєґ])|бп \(|адн/.test(l)?'б':/рот|батар|ррсп|рссп|птк|медр|реб|реабатр|буар/.test(l)?'р':'';
+ const ab={'медичний пункт':'мп','пожежний взвод':'пв','медична рота':'медр','загін забезпечення руху':''};
+ let left=ab[l]??'',inside='';
+ if(ic==='cp'){inside=(n.match(/[А-ЯІЇЄҐA-Z]{2,5}/)||[n.slice(0,4)])[0]}
+ else if(!(l in ab)){const n2=n.replace(/\s*\(без[^)]*\)/,'').trim(),d=n2.match(/(\d+)(?:-?й)?\s/)||n2.match(/\((\d+)\s/),p=n2.match(/\(([^)]+)\)/);
+  left=d?d[1]:p?p[1]:n2.split(/\s+/).length===1&&n2.length<=8?n2:(n2.match(/[А-ЯІЇЄҐ]{2,5}/)||[''])[0]||n2.split(/\s+/).pop().slice(0,8);if(top&&left.toUpperCase()===top)left=''}
+ const right=/взвод аб|(?<![а-яіїєґ])аб(?![а-яіїєґ])/.test(l)?'аб/'+N:/взвод бз|(?<![а-яіїєґ])бз(?![а-яіїєґ])/.test(l)?'бз/'+N:top==='ЗЗР'?'бп/'+N:N;
+ return {ic,ech,l:left,r:right,top,inside}}
+const symOf=e=>{const d=symDef(e);return {ic:e.si||d.ic,ech:e.se!=null&&e.se!==''?(e.se==='-'?'':e.se):d.ech,l:e.sl!=null&&e.sl!==''?(e.sl==='-'?'':e.sl):d.l,r:e.sr!=null&&e.sr!==''?(e.sr==='-'?'':e.sr):d.r,top:e.st!=null&&e.st!==''?(e.st==='-'?'':e.st):d.top,inside:e.sl&&e.sl!=='-'?e.sl:d.inside}};
+function symSvg(s,cx,y,w,h,C){const x=cx-w/2,L=(...p)=>`<polyline points="${p.map(q=>q.join(',')).join(' ')}" fill="none" stroke="${C}" stroke-width="1.5"/>`,k=s.ic;let o='';
+ if(k==='cp'){o+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#fff" stroke="${C}" stroke-width="1.8"/><line x1="${x}" y1="${y+h}" x2="${x}" y2="${y+h+22}" stroke="${C}" stroke-width="1.8"/><text x="${cx}" y="${y+h/2+4}" text-anchor="middle" font-size="10.5" font-weight="700" fill="${C}">${esc(s.inside||s.l)}</text>`;return o}
+ o+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#fff" stroke="${C}" stroke-width="1.8"/>`;
+ if(k==='inf'||k==='mech')o+=L([x,y],[x+w,y+h])+L([x,y+h],[x+w,y]);
+ if(k==='mech')o+=`<ellipse cx="${cx}" cy="${y+h/2}" rx="${w*0.25}" ry="${h*0.19}" fill="#fff" stroke="${C}" stroke-width="1.5"/>`;
+ if(k==='recon')o+=L([x,y+h],[x+w,y]);
+ if(k==='at')o+=L([x,y+h],[cx,y],[x+w,y+h]);
+ if(k==='ad')o+=`<path d="M${x+w*0.06},${y+h} A${w*0.44},${h*0.95} 0 0 1 ${x+w*0.94},${y+h}" fill="none" stroke="${C}" stroke-width="1.5"/>`;
+ if(k==='uav')o+=`<polyline points="${x+w*.24},${y+h*.38} ${cx},${y+h*.6} ${x+w*.76},${y+h*.38}" fill="none" stroke="${C}" stroke-width="2.6"/>`;
+ if(k==='eng'){const yy=y+h*0.38;o+=L([x+w*.28,y+h*.66],[x+w*.28,yy],[x+w*.72,yy],[x+w*.72,y+h*.66])+L([cx,yy],[cx,y+h*.66])}
+ if(k==='sniper')o+=L([x+w*.32,y+h*.36],[x+w*.68,y+h*.36])+L([cx,y+h*.36],[cx,y+h*.72]);
+ if(k==='ew')o+=`<text x="${cx}" y="${y+h/2+4}" text-anchor="middle" font-size="10.5" font-weight="700" fill="${C}">EW</text>`;
+ if(k==='rocket')o+=`<circle cx="${cx}" cy="${y+h*.66}" r="${h*.1}" fill="${C}"/>`+L([x+w*.42,y+h*.42],[cx,y+h*.32],[x+w*.58,y+h*.42])+L([x+w*.42,y+h*.27],[cx,y+h*.17],[x+w*.58,y+h*.27]);
+ if(k==='art')o+=`<circle cx="${cx}" cy="${y+h/2}" r="${h*.12}" fill="${C}"/>`;
+ if(k==='sig')o+=L([x,y],[x+w*.46,y+h*.62],[x+w*.54,y+h*.38],[x+w,y+h]);
+ const yb=BAND.has(k)?y+h*0.74:y+h,ym=(y+yb)/2;
+ if(k==='trans'){const r=(yb-y)*0.36;o+=`<circle cx="${cx}" cy="${ym}" r="${r}" fill="none" stroke="${C}" stroke-width="1.3"/>`;for(const a of [0,45,90,135]){const t=a*Math.PI/180;o+=L([cx-r*Math.cos(t),ym-r*Math.sin(t)],[cx+r*Math.cos(t),ym+r*Math.sin(t)])}}
+ if(k==='supply')o+=`<text x="${cx}" y="${ym+3.5}" text-anchor="middle" font-size="9.5" font-weight="700" fill="${C}">МТЗ</text>`;
+ if(k==='maint')o+=L([x+w*.3,ym],[x+w*.7,ym])+L([x+w*.26,ym-5],[x+w*.3,ym],[x+w*.26,ym+5])+L([x+w*.74,ym-5],[x+w*.7,ym],[x+w*.74,ym+5]);
+ if(k==='med')o+=L([cx,y+3],[cx,yb-3])+L([x+w*.32,ym],[x+w*.68,ym]);
+ if(k==='fire')o+=`<polygon points="${cx},${y+3} ${x+w*.6},${ym} ${x+w*.55},${yb-3} ${x+w*.45},${yb-3} ${x+w*.4},${ym}" fill="none" stroke="${C}" stroke-width="1.3"/>`;
+ if(BAND.has(k))o+=`<line x1="${x}" y1="${yb}" x2="${x+w}" y2="${yb}" stroke="${C}" stroke-width="1.5"/>`;
+ return o}
+function wrap2(t,n=24){t=String(t||'');if(t.length<=n)return [t];const w=t.split(' ');let a='';while(w.length&&(a+' '+w[0]).trim().length<=n)a=(a+' '+w.shift()).trim();return a?[a,w.join(' ')]:[t]}
+function schemeSvg(){const R=calc().filter(r=>r.el.length),C='#0000E0',K='#111';
+ const cw=118,gG=18,fw=46,fh=28,rowH=282,mL=34,mR=120,top=72;
+ const rows=R.map(r=>{const xs=[];let x=0,gi=-1,groups=[];r.el.forEach((e,k)=>{if(k&&e.grp)x+=gG;if(k===0||e.grp){groups.push({t:e.grp||'',a:k,b:k})}else groups[groups.length-1].b=k;xs.push(x+cw/2);x+=cw});return {r,xs,groups,w:x}});
+ const W=Math.max(700,...rows.map(o=>o.w))+mL+mR,H=top+rows.length*rowH+56,nm=S.name||'';
+ let o=`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" font-family="Arial, Helvetica, sans-serif"><rect width="${W}" height="${H}" fill="#fff"/>`;
+ o+=`<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="${K}"/></marker><marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="${C}"/></marker></defs>`;
+ o+=`<text x="${W/2}" y="36" text-anchor="middle" font-size="21" font-weight="700" fill="${C}">ПОБУДОВА ПОХІДНОГО ПОРЯДКУ${nm?' '+esc(nm):''}</text>`;
+ const fy0=top-14,fy1=top+rows.length*rowH-8,xr=W-mR+34;
+ o+=`<polygon points="14,${fy0} ${xr},${fy0} ${W-22},${(fy0+fy1)/2} ${xr},${fy1} 14,${fy1}" fill="none" stroke="${C}" stroke-width="3"/>`;
+ rows.forEach((ro,i)=>{const r=ro.r,ry=top+i*rowH,X0=W-mR-ro.w,X=v=>X0+(ro.w-v),fy=ry+82;
+  for(const g of ro.groups){const xa=X(ro.xs[g.b])-cw/2+5,xb=X(ro.xs[g.a])+cw/2-5;o+=`<rect x="${xa}" y="${ry+34}" width="${xb-xa}" height="${rowH-82}" fill="none" stroke="${K}" stroke-width="1.2" stroke-dasharray="6 4"/>`;
+   const ln=wrap2(g.t,Math.max(10,Math.floor((xb-xa)/7.4)));ln.forEach((t,j)=>o+=`<text x="${(xa+xb)/2}" y="${ry+28-(ln.length-1-j)*14}" text-anchor="middle" font-size="12.5" font-weight="700" fill="${K}">${esc(t)}</text>`)}
+  r.el.forEach((e,k)=>{const cx=X(ro.xs[k]),s=symOf(e);
+   o+=symSvg(s,cx,fy,fw,fh,C);
+   if(s.ech)o+=`<text x="${cx}" y="${fy-5}" text-anchor="middle" font-size="${s.ech==='взв'||s.ech==='відд'?11:12}" font-weight="700" fill="${C}" letter-spacing="${s.ech==='взв'?'-1':'0'}">${ECHT[s.ech]}</text>`;
+   if(s.top)o+=`<text x="${cx+fw/2+3}" y="${fy-6}" font-size="10" font-weight="700" fill="${C}">${esc(s.top)}</text>`;
+   if(s.l&&s.ic!=='cp')o+=`<text x="${cx-fw/2-5}" y="${fy+fh/2+4}" text-anchor="end" font-size="11" fill="${C}">${esc(s.l)}</text>`;
+   if(s.r)o+=`<text x="${cx+fw/2+4}" y="${fy+fh/2+4}" font-size="9.5" fill="${C}">${esc(s.r)}</text>`;
+   const sy=fy+fh+(s.ic==='cp'?22:0),ay=fy+fh+38;
+   if(s.ic!=='cp')o+=`<line x1="${cx}" y1="${sy}" x2="${cx}" y2="${ay}" stroke="${K}" stroke-width="1.5"/>`;else o+=`<line x1="${cx-fw/2}" y1="${sy}" x2="${cx-fw/2}" y2="${ay}" stroke="${K}" stroke-width="1.5"/>`;
+   const ax=s.ic==='cp'?cx-fw/2:cx;o+=`<line x1="${ax}" y1="${ay}" x2="${ax+40}" y2="${ay}" stroke="${K}" stroke-width="1.5" marker-end="url(#ah)"/>`;
+   o+=`<text x="${cx}" y="${ay+22}" text-anchor="middle" font-size="14" font-weight="700" fill="${K}">${e.nv}</text>`;
+   const dy=ay+52;o+=`<line x1="${cx-20}" y1="${dy}" x2="${cx+20}" y2="${dy}" stroke="${K}" stroke-width="1" marker-start="url(#ah)" marker-end="url(#ah)"/><text x="${cx}" y="${dy+16}" text-anchor="middle" font-size="11.5" fill="${K}">${fk(e.dep)}</text>`;
+   if(k)o+=`<text x="${(cx+X(ro.xs[k-1]))/2}" y="${dy-2}" text-anchor="middle" font-size="11.5" fill="${K}">${fk(e.dist)}</text>`});
+  const gx0=X(ro.xs[ro.xs.length-1])-cw/2+14,gx1=X(ro.xs[0])+cw/2-14,gy=ry+rowH-28;
+  o+=`<line x1="${gx0}" y1="${gy}" x2="${gx1}" y2="${gy}" stroke="${C}" stroke-width="1.4" marker-start="url(#ab)" marker-end="url(#ab)"/><text x="${(gx0+gx1)/2}" y="${gy+16}" text-anchor="middle" font-size="12.5" font-weight="700" fill="${C}">${esc(r.c.name||'')}: глибина колони ${fk(Math.round(r.Gk*10)/10)} км (${r.N} машин)</text>`;
+  o+=`<circle cx="${W-62}" cy="${fy+fh/2}" r="17" fill="#fff" stroke="${C}" stroke-width="2"/><text x="${W-62}" y="${fy+fh/2+6}" text-anchor="middle" font-size="17" font-weight="700" fill="${C}">${r.i+1}</text>`});
+ o+=`<text x="16" y="${H-30}" font-size="11.5" fill="${K}">Під знаком – кількість машин; під лінійкою – глибина елемента колони, км (дистанція між машинами ${fk(num(S.d))} м); між елементами – дистанція, км. Зліва від знака – умовне найменування (номер) підрозділу,</text><text x="16" y="${H-14}" font-size="11.5" fill="${K}">справа – вищий штаб, над рамкою праворуч – призначення в похідному порядку. Голова колони праворуч, напрямок руху – стрілка. Тактичні знаки – наказ ГК ЗСУ № 140.</text>`;
+ return o+'</svg>'}
+async function svgPng(svg,scale=2){const m=svg.match(/width="(\d+(?:\.\d+)?)" height="(\d+(?:\.\d+)?)"/),w=+m[1],h=+m[2];const img=new Image();img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);await img.decode();
+ const c=document.createElement('canvas');c.width=Math.round(w*scale);c.height=Math.round(h*scale);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);
+ const b=await new Promise(r=>c.toBlob(r,'image/png'));return {blob:b,bytes:new Uint8Array(await b.arrayBuffer()),w,h}}
+function symIn(){const c=S.cols[cur];if(!c){$('symEd').innerHTML='';return}
+ $('symTitle').textContent='Тактичні знаки: '+(c.name||'колона '+(cur+1));
+ $('symEd').innerHTML=`<table class="et el sy"><thead><tr><th>Елемент</th><th>Знак</th><th>Ранг</th><th>Зліва</th><th>Справа</th><th>Над</th></tr></thead><tbody>${c.els.map((e,i)=>{const d=symDef(e);return `<tr><td class="nm">${esc(e.n||'—')}</td><td>${sel(`data-s="si" data-i="${i}" aria-label="Знак: ${esc(e.n)}"`,e.si||'',[['','авто: '+(ICONS.find(q=>q[0]===d.ic)||['',''])[1]],...ICONS])}</td><td>${sel(`data-s="se" data-i="${i}" aria-label="Ранг: ${esc(e.n)}"`,e.se??'',[['','авто '+(ECHT[d.ech]||'—')],...ECHS.map(([v,l])=>[v||'-',l])])}</td><td><input data-s="sl" data-i="${i}" value="${esc(e.sl??'')}" placeholder="${esc(d.inside||d.l)}" aria-label="Підпис зліва: ${esc(e.n)}"></td><td><input data-s="sr" data-i="${i}" value="${esc(e.sr??'')}" placeholder="${esc(d.r)}" aria-label="Підпис справа: ${esc(e.n)}"></td><td><input data-s="st" data-i="${i}" value="${esc(e.st??'')}" placeholder="${esc(d.top)}" aria-label="Призначення: ${esc(e.n)}"></td></tr>`}).join('')}</tbody></table>`}
+function schemeOut(){const s=schemeSvg();$('schBox').innerHTML=s;return s}
+function all(){if(!S.tr)S.tr=structuredClone(TRX);rowsIn();out();trAll();setMode(S.mode||'m')}
+document.addEventListener('input',ev=>{const t=ev.target,d=t.dataset;
+ const gm={iName:'name',iV:'V',iD:'d',iVvy:'Vvy',iVvt:'Vvt',iGr:'Gr',iDl:'dl'};
+ if(gm[t.id])S[gm[t.id]]=t.value;
+ else if(d.a)S[d.a][+d.i][d.k]=t.value;
+ else if(d.c){S.cols[cur][d.c]=t.value;if(d.c==='name')$('tabs').children[cur].textContent=t.value||'Колона '+(cur+1)}
+ else if(d.e){S.cols[cur].els[+d.i][d.e]=t.value;if(d.e==='n'||d.e==='grp')symIn()}
+ else if(d.s)S.cols[cur].els[+d.i][d.s]=t.value;
+ else if(d.tg!==undefined)S.tr.g[d.tg]=t.value;
+ else if(d.tx!==undefined){(S.tr.allx=S.tr.allx||{})[d.tx]=t.value}
+ else if(d.tw!==undefined)S.tr.w[d.tw]=t.value;
+ else if(d.te!==undefined){const e=S.tr.ech[ecur];e[d.te]=t.value;if(d.te==='no'||d.te==='n')$('etabs').children[ecur].textContent=(e.no||'Ешелон '+(ecur+1))+' '+(e.n||'')}
+ else if(d.tc!==undefined){const e=S.tr.ech[ecur];(e.c=e.c||{})[d.tc]=t.value}
+ else if(d.to!==undefined){const o=S.tr.ovt[+d.to];o[d.k]=t.value;if(d.k==='n'){const l=document.querySelector(`label[for="c_${CSS.escape(o.id)}"]`);if(l)l.textContent=t.value}}
+ else return;
+ out();trOut()});
+document.addEventListener('click',ev=>{const t=ev.target.closest('button');if(!t)return;const d=t.dataset;
+ if(d.del!==undefined){S[d.del].splice(+d.i,1);all()}
+ else if(d.tab!==undefined){cur=+d.tab;rowsIn()}
+ else if(d.de!==undefined){S.cols[cur].els.splice(+d.de,1);all()}
+ else if(t.id==='aC'){S.cols.push({name:'Колона №'+(S.cols.length+1),L:S.cols[cur]?.L||100,t:S.cols[cur]?.t||'',els:[E('ГПЗ',20,0,'Похідна охорона'),E('Головні сили',60,5,'Головні сили'),E('ТПЗ',4,2,'Похідна охорона')]});cur=S.cols.length-1;all()}
+ else if(t.id==='aE'){S.cols[cur].els.push(E('',10,1,'',''));all()}
+ else if(t.id==='dC'&&S.cols.length>1){S.cols.splice(cur,1);cur=0;all()}
+ else if(t.id==='aH'){const l=S.halts.at(-1);S.halts.push({km:(l?num(l.km):0)+100,h:1,n:'привал'});all()}
+ else if(d.etab!==undefined){ecur=+d.etab;trIn()}
+ else if(t.id==='aEch'){const l=S.tr.ech[S.tr.ech.length-1];S.tr.ech.push({no:l&&/^\d+$/.test(l.no)?String(+l.no+1):'',n:'',off:0,sol:0,kit:1,st:'',front:l?l.front:'торцева',row:l?l.row:5,dark:0,pts:1,start:'',c:{}});ecur=S.tr.ech.length-1;trAll()}
+ else if(t.id==='dEch'){S.tr.ech.splice(ecur,1);ecur=Math.max(ecur-1,0);trAll()}
+ else if(d.dto!==undefined){S.tr.ovt.splice(+d.dto,1);trAll()}
+ else if(t.id==='aTy'){S.tr.ovt.push({id:'t'+Date.now().toString(36),n:'Новий тип',m:5,k:2});trAll()}
+ else if(t.id==='mM'){setMode('m');draw()}
+ else if(t.id==='mT'){setMode('tr')}
+ else if(t.id==='aR'){const l=S.rr.at(-1);S.rr.push({n:'РР №'+(S.rr.length+1),km:(l?num(l.km):0)+100,t:''});all()}
+});
+const tabTxt=(L,h,tb)=>{L.push('');L.push(h);for(const tr of tb.rows)L.push([...tr.cells].flatMap(c=>[c.textContent,...Array(Math.max(0,(c.colSpan||1)-1)).fill('')]).join('\t'))};
+const textAll=()=>{if(S.mode==='tr'){const L=[];tabTxt(L,$('teTitle').textContent,$('tE'));tabTxt(L,$('tzTitle').textContent,$('tZ'));tabTxt(L,$('tgTitle').textContent,$('tG'));return L.join('\n').trim()}
+ const R=calc(),L=[];L.push('РОЗРАХУНОК МАРШУ '+(S.name||''));
+ for(const tr of $('tP').rows)L.push([...tr.cells].map(c=>c.textContent).join('\t'));
+ L.push('');L.push($('mTitle').textContent);for(const tr of $('tM').rows)L.push([...tr.cells].flatMap(c=>[c.textContent,...Array(Math.max(0,(c.colSpan||1)-1)).fill('')]).join('\t'));
+ for(const t of $('tables').querySelectorAll('.card')){L.push('');L.push(t.querySelector('h2').textContent);for(const tr of t.querySelector('table').rows)L.push([...tr.cells].map(c=>c.textContent).join('\t'))}
+ L.push('');L.push($('form').innerText);return L.join('\n')};
+const openDlg=(txt,msg)=>{$('dTxt').value=txt;$('dMsg').textContent=msg||'';try{$('dlg').showModal()}catch(e){$('dlg').setAttribute('open','')}};
+$('bCopy').addEventListener('click',async()=>{const t=textAll();try{await navigator.clipboard.writeText(t);$('bCopy').textContent='Скопійовано ✓';setTimeout(()=>$('bCopy').textContent='Копіювати таблиці',1800)}catch(e){openDlg(t,'Виділіть текст і скопіюйте (⌘C), потім вставте в Word або Excel.')}});
+$('bData').addEventListener('click',()=>openDlg(JSON.stringify(S,null,1)));
+$('dClose').addEventListener('click',()=>$('dlg').close());
+$('dCopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('dTxt').value);$('dMsg').textContent='Скопійовано.'}catch(e){$('dTxt').select();$('dMsg').textContent='Натисніть ⌘C, щоб скопіювати.'}});
+const apply=txt=>{try{const o=JSON.parse(txt);if(!o||!Array.isArray(o.cols)||!o.cols.length)throw 0;o.halts=o.halts||[];o.rr=o.rr||[];addCalc(o);$('dMsg').textContent='Відкрито як новий розрахунок у «Мої розрахунки».'}catch(e){$('dMsg').textContent='Текст не схожий на дані розрахунку.';$('dMsg').style.color='var(--bad)'}};
+$('dApply').addEventListener('click',()=>{$('dMsg').style.color='';apply($('dTxt').value)});
+$('dFile').addEventListener('change',ev=>{const f=ev.target.files[0];if(!f)return;f.text().then(t=>{$('dTxt').value=t;$('dMsg').style.color='';apply(t)})});
+const top=(()=>{try{return window.self===window.top}catch(e){return false}})();
+if(top){$('dSave').hidden=false;$('bPrint').hidden=false;$('bDocx').hidden=false;$('bXlsx').hidden=false;$('bPng').hidden=false;$('bSvg').hidden=false;$('bD10').hidden=false}
+/* ---------- експорт у .docx / .xlsx (без зовнішніх бібліотек) ---------- */
+const crcT=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+const crc32=b=>{let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=crcT[(c^b[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0};
+function zip(files){const enc=new TextEncoder(),parts=[],cd=[];let off=0;
+ for(const f of files){const nm=enc.encode(f.name),d=typeof f.data==='string'?enc.encode(f.data):f.data,crc=crc32(d);
+  const h=new DataView(new ArrayBuffer(30));h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint16(12,0x21,true);h.setUint32(14,crc,true);h.setUint32(18,d.length,true);h.setUint32(22,d.length,true);h.setUint16(26,nm.length,true);
+  parts.push(new Uint8Array(h.buffer),nm,d);
+  const c=new DataView(new ArrayBuffer(46));c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0x0800,true);c.setUint16(14,0x21,true);c.setUint32(16,crc,true);c.setUint32(20,d.length,true);c.setUint32(24,d.length,true);c.setUint16(28,nm.length,true);c.setUint32(42,off,true);
+  cd.push(new Uint8Array(c.buffer),nm);off+=30+nm.length+d.length}
+ const cdl=cd.reduce((a,b)=>a+b.length,0),e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cdl,true);e.setUint32(16,off,true);
+ return new Blob([...parts,...cd,new Uint8Array(e.buffer)])}
+const X=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,'');
+function grid(tbl){const out=[],occ=[];[...tbl.rows].forEach((tr,ri)=>{const row=out[ri]=[];row.cls=tr.className||'';row.head=tr.parentNode.tagName==='THEAD';let ci=0;
+  for(const td of tr.cells){while(occ[ri]&&occ[ri][ci])ci++;const cs=td.colSpan||1,rs=td.rowSpan||1;
+   row[ci]={v:[...td.childNodes].map(n=>n.nodeName==='BR'?'\n':n.textContent).join('').replace(/[^\S\n]+/g,' ').replace(/ *\n */g,'\n').trim(),nb:td.classList.contains('nb'),tx:td.classList.contains('tx'),t:td.dataset.t?+td.dataset.t:null,cs,rs,ok:td.classList.contains('ok'),bad:td.classList.contains('bad'),it:!!td.querySelector('i')};
+   for(let a=0;a<rs;a++)for(let b=0;b<cs;b++)(occ[ri+a]=occ[ri+a]||[])[ci+b]=1;ci+=cs}});
+ out.ncols=Math.max(...occ.map(r=>r?r.length:0));return out}
+function exportBlocks(){const B=[],nm=S.name?' '+S.name:'';
+ if(S.mode==='tr'){B.push({k:'title',v:'РОЗРАХУНОК НА ПЕРЕВЕЗЕННЯ'+nm+' ЗАЛІЗНИЧНИМ ТРАНСПОРТОМ ПО ЕШЕЛОНАХ',sheet:'Розрахунок на перевезення'},{k:'table',g:grid($('tE')),w:'e'},
+  {k:'title',v:'РОЗРАХУНОК перевезення залізничним транспортом'+nm+' – за формою зразка',sheet:'Розрахунок (за зразком)',br:1},{k:'table',g:grid($('tZ')),w:'z'},
+  {k:'title',v:'ГРАФІК ЗАВАНТАЖЕННЯ, РУХУ ТА РОЗВАНТАЖЕННЯ ЕШЕЛОНІВ'+nm,sheet:'Графік перевезення',br:1},{k:'table',g:grid($('tG')),w:'g'});
+  const g=S.tr.g;B.push({k:'approve',lines:['ЗАТВЕРДЖУЮ',g.apPos,g.apRank,'\t'+g.apName,g.apDate],sheet:'План навантаження',br:1},{k:'title',v:'ПЛАН НАВАНТАЖЕННЯ\n'+g.unitFull},{k:'table',g:grid($('tL')),w:'l'},
+   {k:'sign',rows:[[g.s1Pos,g.s1Rank,g.s1Name],[g.s2Pos,g.s2Rank,g.s2Name]].filter(r=>r.some(Boolean))});
+  B.push(d10Block());return B}
+ B.push({k:'title',v:'ОСНОВНІ ПОКАЗНИКИ МАРШУ'+nm,sheet:'Показники маршу'},{k:'table',g:grid($('tP')),w:'p'});
+ B.push({k:'title',v:'РОЗРАХУНОК МАРШУ'+nm,sheet:'Розрахунок маршу',br:1},{k:'table',g:grid($('tM')),w:'m'},{k:'note',v:'Час – голова / хвіст кожного елемента; «Час зосередження» – прибуття хвоста елемента в кінцевий пункт маршруту.'});
+ const cards=[...$('tables').querySelectorAll('.card')];
+ cards.forEach((c,i)=>{B.push({k:'title',v:c.querySelector('h2').textContent,sheet:i?null:'Рубежі і привали',br:!i},{k:'table',g:grid(c.querySelector('table')),w:'r'})});
+ return B}
+const numRe=/^-?\d+([.,]\d+)?$/;
+const serial=t=>t/864e5-new Date(t).getTimezoneOffset()/1440+25569;
+const colL=n=>{let s='';n++;while(n){const m=(n-1)%26;s=String.fromCharCode(65+m)+s;n=(n-m-1)/26}return s};
+function buildXlsx(){const B=exportBlocks(),sheets=[];let cur=null;
+ for(const b of B){if(b.sheet){cur={name:b.sheet,blocks:[]};sheets.push(cur)}cur.blocks.push(b)}
+ const sx=sheets.map(sh=>{const cells={},merges=[],hr={};let r=0,maxc=1,w='p';
+  const put=(c,rr,xml)=>{(cells[rr]=cells[rr]||{})[c]=xml};
+  const sc=(c,rr,st,v)=>put(c,rr,v==null?`<c r="${colL(c)}${rr+1}" s="${st}"/>`:typeof v==='number'?`<c r="${colL(c)}${rr+1}" s="${st}"><v>${v}</v></c>`:`<c r="${colL(c)}${rr+1}" s="${st}" t="inlineStr"><is><t xml:space="preserve">${X(v)}</t></is></c>`);
+  for(const b of sh.blocks){
+   if(b.k==='table'){w=b.w;maxc=Math.max(maxc,b.g.ncols);for(const row of b.g){if(row.head&&w==='m')hr[r]=r===2||!hr[r-1]?32:18;if(row.head&&(w==='e'||w==='g'))hr[r]=r===2&&w==='e'?20:58;if(w==='l'&&!row.head)hr[r]=48;if(w==='l'&&row.head)hr[r]=hr[r-1]?18:42;row.forEach((c,ci)=>{if(!c)return;let st,v=c.v;
+      if(row.head)st=1;else if(row.cls.includes('cl'))st=6;else if(row.cls.includes('gr'))st=7;else if(c.ok)st=12;else if(c.bad)st=13;
+      else if(c.tx){st=w==='l'?9:3}else if(c.nb){st=2}else if(c.t){st=4;v=serial(c.t)}else if(w==='l'&&ci===1){st=10}else if(numRe.test(v.replace(/[\s\u00a0]/g,''))){v=parseFloat(v.replace(/[\s\u00a0]/g,'').replace(',','.'));st=/[.,]\d\d$/.test(c.v)?14:5}
+      else if(c.it){st=11}else st=ci===0?(row.cls.includes('b')?10:2):(row.cls.includes('b')?9:3);
+      if(c.it&&!row.head){st=15}
+      sc(ci,r,st,v===''?null:v);
+      if(c.cs>1||c.rs>1){merges.push(`${colL(ci)}${r+1}:${colL(ci+c.cs-1)}${r+c.rs}`);for(let a=0;a<c.rs;a++)for(let bb=0;bb<c.cs;bb++)if(a||bb)sc(ci+bb,r+a,st,null)}});r++}r++}
+   else if(b.k==='d10'){const d=b.d;w='d';sc(0,r,8,'ПЛАН НАВАНТАЖЕННЯ військового ешелону (транспорту) № '+d.no);r+=2;sc(0,r,10,'І. Схема складу поїзда');r++;
+     d.wag.forEach((q,i)=>{const c=(i%5)*3,rr=r+Math.floor(i/5)*3;sc(c,rr,3,q.n);sc(c+1,rr,2,q.c);sc(c,rr+1,3,q.t);sc(c+1,rr+1,2,null);merges.push(`${colL(c+1)}${rr+1}:${colL(c+1)}${rr+2}`);hr[rr]=hr[rr+1]=22});
+     r+=Math.ceil(d.wag.length/5)*3+1;sc(0,r,10,'ІІ. Відомості про навантаження військового ешелону');r++;for(const [a,v] of d.lines){sc(0,r,0,a+': '+v);r++}
+     sc(0,r,0,'4. Для кріплення ОВТ на рухомому складі надає: '+d.fix.replace(/\n/g,' '));r++;sc(0,r,0,'5. Вказівки начальнику військового ешелону: '+d.instr);r+=2;
+     sc(0,r,10,'ІІІ. Вантажно-розвантажувальні команди');r++;['Порядкові номери вагонів','Начальник команди','Склад команди, чол.','Від якого підрозділу'].forEach((t,i)=>sc(i*3,r,1,t));r++;
+     for(const t of d.teams){t.forEach((v,i)=>sc(i*3,r,3,v));r++}r++;sc(0,r,10,'ІV. Добовий наряд на першу добу прямування');r++;sc(0,r,0,'Черговий по військовому ешелону: '+(d.duty||'____'));r++;sc(0,r,0,d.guard);r+=2;sc(0,r,0,'Начальник військового ешелону: '+(d.chief||'____'));r++;maxc=15}
+   else if(b.k==='approve'){for(const l of b.lines){sc(6,r,0,String(l).replace('\t',''));r++}r++}
+   else if(b.k==='sign'){r++;for(const [a,rk,n] of b.rows){sc(0,r,0,a);r++;sc(0,r,0,rk);sc(6,r,0,n);r+=2}}
+   else{String(b.v).split('\n').forEach((t,i)=>{sc(0,r,b.k==='title'?8:11,t);r++});if(b.k==='title')r++}}
+  const W=w==='s'?[11,22,10,13,9,10,13,9,15,15,15,13]:w==='d'?[5,26,3,5,26,3,5,26,3,5,26,3,5,26,3]:w==='l'?[8,42,7,7,7,9,48,8,8,24]:w==='m'?[34,10.5,10.5,10.5]:w==='r'?[60,10,22,22]:w==='e'?[10,12,8,9,8,...Array(Math.max(maxc-16,0)).fill(8),10,8,9,8,8,8,9,9,10,13,12]:w==='z'?[46,10,9,18,10,10,12,12,12]:w==='g'?[9,8,9,8,8,8,8,10,9,10]:[48];
+  const cols=Array.from({length:maxc},(_,i)=>`<col min="${i+1}" max="${i+1}" width="${W[i]??(w==='m'?12.5:w==='p'?22:w==='e'?8.5:w==='g'?13.5:14)}" customWidth="1"/>`).join('');
+  const rows=Object.keys(cells).map(Number).sort((a,b)=>a-b).map(rr=>`<row r="${rr+1}"${hr[rr]?` ht="${hr[rr]}" customHeight="1"`:''}>${Object.keys(cells[rr]).map(Number).sort((a,b)=>a-b).map(c=>cells[rr][c]).join('')}</row>`).join('');
+  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><sheetViews><sheetView workbookViewId="0"/></sheetViews><sheetFormatPr defaultRowHeight="15"/><cols>${cols}</cols><sheetData>${rows}</sheetData>${merges.length?`<mergeCells count="${merges.length}">${merges.map(m=>`<mergeCell ref="${m}"/>`).join('')}</mergeCells>`:''}<pageMargins left="0.4" right="0.4" top="0.5" bottom="0.5" header="0.3" footer="0.3"/><pageSetup paperSize="9" orientation="landscape" fitToWidth="1" fitToHeight="0"/></worksheet>`});
+ const font=(o='')=>`<font>${o}<sz val="${/sz/.test(o)?'':11}"/><name val="Times New Roman"/><family val="1"/></font>`.replace('<sz val=""/>','');
+ const fonts=[font(),font('<b/>'),font('<b/><i/>'),font('<b/><sz val="13"/>'),font('<i/><sz val="10"/><color rgb="FF808080"/>'),font('<b/><color rgb="FF006100"/>'),font('<b/><color rgb="FFC00000"/>'),font('<i/>')];
+ const fill=c=>`<fill><patternFill patternType="solid"><fgColor rgb="FF${c}"/><bgColor indexed="64"/></patternFill></fill>`;
+ const fills=['<fill><patternFill patternType="none"/></fill>','<fill><patternFill patternType="gray125"/></fill>',fill('D9E1F2'),fill('DDEBF7'),fill('DDF0DA'),fill('FBE1DC')];
+ const bd='<border><left style="thin"><color auto="1"/></left><right style="thin"><color auto="1"/></right><top style="thin"><color auto="1"/></top><bottom style="thin"><color auto="1"/></bottom><diagonal/></border>';
+ const xf=(f,fi,b,n,al)=>`<xf numFmtId="${n}" fontId="${f}" fillId="${fi}" borderId="${b}" applyFont="1" applyFill="1" applyBorder="1" applyNumberFormat="1" applyAlignment="1"><alignment ${al}/></xf>`;
+ const C='horizontal="center" vertical="center" wrapText="1"',Lw='horizontal="left" vertical="center" wrapText="1"';
+ const xfs=[xf(0,0,0,0,'vertical="center"'),xf(1,2,1,0,C),xf(0,0,1,0,Lw),xf(0,0,1,0,C),xf(0,0,1,164,C),xf(0,0,1,0,C),xf(1,3,1,0,'horizontal="left" vertical="center"'),xf(2,0,1,0,'horizontal="left" vertical="center"'),xf(3,0,0,0,'horizontal="left"'),xf(1,0,1,0,C),xf(1,0,1,0,Lw),xf(4,0,0,0,'horizontal="left"'),xf(5,4,1,0,C),xf(6,5,1,0,C),xf(0,0,1,2,C),xf(7,0,1,0,'horizontal="left" vertical="center"')];
+ const styles=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="1"><numFmt numFmtId="164" formatCode="hh:mm\\ dd\\.mm"/></numFmts><fonts count="${fonts.length}">${fonts.join('')}</fonts><fills count="${fills.length}">${fills.join('')}</fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border>${bd}</borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="${xfs.length}">${xfs.join('')}</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
+ const files=[{name:'[Content_Types].xml',data:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${sx.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')}</Types>`},
+  {name:'_rels/.rels',data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'},
+  {name:'xl/workbook.xml',data:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><bookViews><workbookView/></bookViews><sheets>${sheets.map((s,i)=>`<sheet name="${X(s.name)}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join('')}</sheets></workbook>`},
+  {name:'xl/_rels/workbook.xml.rels',data:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${sheets.map((_,i)=>`<Relationship Id="rId${i+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i+1}.xml"/>`).join('')}<Relationship Id="rId${sheets.length+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`},
+  {name:'xl/styles.xml',data:styles},...sx.map((d,i)=>({name:`xl/worksheets/sheet${i+1}.xml`,data:d}))];
+ return zip(files)}
+async function buildDocx(BB){const B=BB||exportBlocks(),PW=15398;let img=null;
+ if(!BB&&S.mode!=='tr'&&calc().some(r=>r.el.length)){img=await svgPng(schemeSvg(),2)}
+ const run=(t,o={})=>`<w:r><w:rPr>${o.b?'<w:b/>':''}${o.i?'<w:i/>':''}${o.c?`<w:color w:val="${o.c}"/>`:''}${o.sz?`<w:sz w:val="${o.sz}"/><w:szCs w:val="${o.sz}"/>`:''}</w:rPr>${String(t).split('\n').map(q=>q.split('\t').map(z=>`<w:t xml:space="preserve">${X(z)}</w:t>`).join('<w:tab/>')).join('<w:br/>')}</w:r>`;
+ const para=(t,o={})=>`<w:p><w:pPr>${o.br?'<w:pageBreakBefore/>':''}${o.tab?`<w:tabs><w:tab w:val="left" w:pos="${o.tab}"/></w:tabs>`:''}<w:spacing w:before="${o.before??0}" w:after="${o.after??0}"/>${o.ind?`<w:ind w:left="${o.ind}"/>`:''}${o.jc?`<w:jc w:val="${o.jc}"/>`:''}</w:pPr>${t?run(t,o):''}</w:p>`;
+ const table=(g,w)=>{const n=g.ncols,sz=w==='l'?20:w==='m'?16:w==='e'?12:w==='g'?14:w==='z'?18:w==='r'?20:22;let W;
+  if(w==='m'){W=[2300,900,900,900].concat(Array(n-4).fill(Math.floor((PW-5000)/(n-4))))}
+  else if(w==='r')W=[7400,1400,3300,3298];else if(w==='s'){const f=[1000,2400];W=[...f,...Array(n-2).fill(Math.floor((PW-3400)/(n-2)))]}else if(w==='t3')W=[3400,5600,2600,3798];else if(w==='l'){W=[5,23,4,4,5,5,25,4,4,15].map(p=>Math.floor(PW*p/100))}else if(w==='e'){const nt=n-16,fA=[600,700,500,500,500],fB=[750,480,480,480,480,480,650,650,800,850,700],o=Math.floor((PW-[...fA,...fB].reduce((x,y)=>x+y,0))/nt);W=[...fA,...Array(nt).fill(o),...fB]}else if(w==='g'){const f=[650,650,800,500,560,600,560,700,650,700];W=[...f,...Array(n-10).fill(Math.floor((PW-f.reduce((x,y)=>x+y,0))/(n-10)))]}else if(w==='z'){const a=4200;W=[a,...Array(n-1).fill(Math.floor((PW-a)/(n-1)))]}else{const a=5400;W=[a,...Array(n-1).fill(Math.round((PW-a)/(n-1)))]}
+  const vm={};let rows='';
+  for(const row of g){let c=0,tcs='';while(c<n){const v=vm[c];
+    if(v&&v.rem>0){v.rem--;tcs+=`<w:tc><w:tcPr><w:tcW w:w="${W.slice(c,c+v.cs).reduce((a,b)=>a+b,0)}" w:type="dxa"/>${v.cs>1?`<w:gridSpan w:val="${v.cs}"/>`:''}<w:vMerge/>${v.shd}</w:tcPr><w:p/></w:tc>`;c+=v.cs;continue}
+    const cell=row[c];const cs=cell?cell.cs:1;
+    const hd=row.head,cl=row.cls.includes('cl'),gr=row.cls.includes('gr'),bb=row.cls.includes('b');
+    const shd=hd?'<w:shd w:val="clear" w:color="auto" w:fill="D9E1F2"/>':cl?'<w:shd w:val="clear" w:color="auto" w:fill="DDEBF7"/>':cell&&cell.ok?'<w:shd w:val="clear" w:color="auto" w:fill="DDF0DA"/>':cell&&cell.bad?'<w:shd w:val="clear" w:color="auto" w:fill="FBE1DC"/>':'';
+    if(cell&&cell.rs>1)vm[c]={cs,rem:cell.rs-1,shd};
+    const jc=((c===0&&!hd)||cl||gr||(w==='l'&&!hd&&(c===1||c===6)))&&!((w==='l'||w==='t3')&&c===0)?'left':'center';
+    const o={b:hd||cl||gr||bb||(cell&&(cell.ok||cell.bad))||(w==='l'&&cell&&!cell.nb),i:gr||(cell&&cell.it),sz,c:cell&&cell.ok?'006100':cell&&cell.bad?'C00000':null};
+    tcs+=`<w:tc><w:tcPr><w:tcW w:w="${W.slice(c,c+cs).reduce((a,b)=>a+b,0)}" w:type="dxa"/>${cs>1?`<w:gridSpan w:val="${cs}"/>`:''}${cell&&cell.rs>1?'<w:vMerge w:val="restart"/>':''}${shd}<w:vAlign w:val="center"/></w:tcPr><w:p><w:pPr><w:spacing w:before="0" w:after="0"/><w:jc w:val="${jc}"/></w:pPr>${cell&&cell.v?run(cell.v,o):''}</w:p></w:tc>`;c+=cs}
+   rows+=`<w:tr>${row.head?'<w:trPr><w:tblHeader/></w:trPr>':''}${tcs}</w:tr>`}
+  const b='w:val="single" w:sz="4" w:space="0" w:color="000000"';
+  return `<w:tbl><w:tblPr><w:tblW w:w="${W.reduce((a,b)=>a+b,0)}" w:type="dxa"/><w:tblBorders><w:top ${b}/><w:left ${b}/><w:bottom ${b}/><w:right ${b}/><w:insideH ${b}/><w:insideV ${b}/></w:tblBorders><w:tblLayout w:type="fixed"/><w:tblCellMar><w:left w:w="40" w:type="dxa"/><w:right w:w="40" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>${W.map(x=>`<w:gridCol w:w="${x}"/>`).join('')}</w:tblGrid>${rows}</w:tbl>`};
+ let body='';
+ if(img){const tw=PW,th=Math.min(tw*img.h/img.w,10000),k=th/(tw*img.h/img.w),cx=Math.round(tw*k*635),cy=Math.round(th*635);
+  body+=`<w:p><w:pPr><w:jc w:val="center"/></w:pPr><w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="${cx}" cy="${cy}"/><wp:docPr id="1" name="Побудова похідного порядку"/><a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="1" name="scheme.png"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="rIdImg1"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>`;B[0].br=1}
+ const g0=S.tr&&S.tr.g||{};
+ const bx=(t,top,bot,left,right,w,extra='',kn)=>`<w:tc><w:tcPr><w:tcW w:w="${w}" w:type="dxa"/>${extra}<w:tcBorders>${['top','left','bottom','right'].map((k,i)=>`<w:${k} w:val="${[top,left,bot,right][i]?'single':'nil'}" w:sz="8" w:space="0" w:color="000000"/>`).join('')}</w:tcBorders><w:vAlign w:val="center"/></w:tcPr><w:p><w:pPr>${kn?'<w:keepNext/>':''}<w:spacing w:before="0" w:after="0"/><w:jc w:val="center"/></w:pPr>${t?run(t,{sz:20}):''}</w:p></w:tc>`;
+ const d10x=(d,brk)=>{let o='';['ЗАТВЕРДЖУЮ',g0.apPos,g0.apRank,'\t'+g0.apName,g0.apDate].forEach((l,i)=>o+=para(l,{sz:24,ind:10200,tab:12600,br:i===0&&brk}));
+  o+=para('ПЛАН НАВАНТАЖЕННЯ',{b:1,sz:26,jc:'center',before:200})+para('військового ешелону (транспорту) № '+d.no,{sz:24,jc:'center'})+para('І. Схема складу поїзда',{sz:24,jc:'center',after:120});
+  const A=520,Bw=2050,G=640;let rows='';for(let i=0;i<d.wag.length;i+=5){const R=d.wag.slice(i,i+5);let r1='',r2='',r3='';
+   R.forEach((q,j)=>{r1+=bx(String(q.n),1,1,1,0,A,'',1)+bx(q.c,1,0,1,1,Bw,'<w:vMerge w:val="restart"/>',1);r2+=bx(q.t,0,1,1,0,A)+bx('',0,1,1,1,Bw,'<w:vMerge/>');r3+=bx('',0,0,0,0,A)+bx('',0,0,0,0,Bw);if(j<4){r1+=bx('',0,0,0,0,G);r2+=bx('',0,0,0,0,G);r3+=bx('',0,0,0,0,G)}});
+   for(let j=R.length;j<5;j++){const e=bx('',0,0,0,0,A)+bx('',0,0,0,0,Bw)+(j<4?bx('',0,0,0,0,G):'');r1+=e;r2+=e;r3+=e}
+   rows+=`<w:tr><w:trPr><w:cantSplit/><w:trHeight w:val="300"/></w:trPr>${r1}</w:tr><w:tr><w:trPr><w:cantSplit/><w:trHeight w:val="300"/></w:trPr>${r2}</w:tr><w:tr><w:trPr><w:trHeight w:val="160" w:hRule="exact"/></w:trPr>${r3}</w:tr>`}
+  const cols=[];for(let j=0;j<5;j++){cols.push(A,Bw);if(j<4)cols.push(G)}
+  o+=`<w:tbl><w:tblPr><w:tblW w:w="${cols.reduce((a,b)=>a+b,0)}" w:type="dxa"/><w:jc w:val="center"/><w:tblLayout w:type="fixed"/><w:tblCellMar><w:left w:w="30" w:type="dxa"/><w:right w:w="30" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>${cols.map(c=>`<w:gridCol w:w="${c}"/>`).join('')}</w:tblGrid>${rows}</w:tbl>`;
+  o+=para('ІІ. Відомості про навантаження військового ешелону',{sz:24,jc:'center',before:240,after:80,br:1});
+  for(const [a,v,c] of d.lines)o+=`<w:p><w:pPr><w:spacing w:before="60" w:after="0"/><w:ind w:firstLine="567"/></w:pPr>${run(a+' ',{sz:24})}<w:r><w:rPr><w:sz w:val="24"/><w:u w:val="single"/></w:rPr><w:t xml:space="preserve">${X(v)}</w:t></w:r></w:p>`+para(c,{sz:16,jc:'center',i:1});
+  o+=para('4. Для кріплення озброєння і військової техніки військового ешелону на рухомому складі надає:',{sz:24,before:120})+para(d.fix,{sz:24});
+  o+=para('5. Вказівки начальнику військового ешелону:',{sz:24,before:120})+para(d.instr,{sz:24});
+  o+=para('Військовий комендант комендатури військових сполучень',{sz:24,before:200})+para('залізничної дільниці та станції _______________________',{sz:24})+para('__________________________________________________',{sz:24,before:120})+para('(військове звання, підпис, ініціали та прізвище)',{sz:16,i:1})+para('«___» _____________ 20___ року',{sz:24});
+  o+=para('ІІІ. Вантажно-розвантажувальні команди',{sz:24,jc:'center',after:80,br:1});
+  const tg=[Object.assign(['Порядкові номери вагонів','Начальник команди (військове звання, прізвище)','Склад команди, чол.','Від якого підрозділу призначаються'].map(v=>({v,cs:1,rs:1})),{head:true,cls:''}),...d.teams.map(r=>Object.assign(r.map(v=>({v,cs:1,rs:1})),{head:false,cls:''}))];tg.ncols=4;
+  o+=table(tg,'t3');
+  o+=para('ІV. Добовий наряд на першу добу прямування:',{sz:24,jc:'center',before:240,after:120});
+  o+=para('Черговий по військовому ешелону '+(d.duty||'__________________________________________________'),{sz:24,ind:567})+para('(військове звання, ініціали та прізвище)',{sz:16,i:1,jc:'center'});
+  o+=para(d.guard,{sz:24,ind:567,before:120});
+  o+=para('Начальник військового ешелону '+(d.chief||'__________________________________________________'),{sz:24,before:200})+para('(військове звання, підпис, ініціали та прізвище)',{sz:16,i:1,jc:'center'})+para('«____» _____________ 20___ року',{sz:24,before:200});
+  return o};
+ for(const b of B){if(b.k==='d10'){body+=d10x(b.d,body.length>0);continue}if(b.k==='approve'){b.lines.forEach((l,i)=>body+=para(l,{sz:28,ind:10200,tab:12600,br:i===0&&b.br,after:0}));body+=para('',{after:200})}else if(b.k==='sign'){body+=para('',{after:240});b.rows.forEach(([a,r,n])=>{body+=para(a,{sz:28})+para(r+'\t'+n,{sz:28,tab:11800,after:240})})}else if(b.k==='title')body+=para(b.v,{b:1,sz:28,jc:'center',after:160,br:b.br});else if(b.k==='note')body+=para(b.v,{i:1,sz:18,before:80});else body+=table(b.g,b.w)+para('',{after:120})}
+ const doc=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"><w:body>${body}<w:sectPr><w:pgSz w:w="16838" w:h="11906" w:orient="landscape"/><w:pgMar w:top="720" w:right="720" w:bottom="720" w:left="720" w:header="400" w:footer="400" w:gutter="0"/></w:sectPr></w:body></w:document>`;
+ const styles='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:eastAsia="Times New Roman" w:cs="Times New Roman"/><w:sz w:val="22"/><w:szCs w:val="22"/><w:lang w:val="uk-UA"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="0" w:line="240" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/></w:style><w:style w:type="table" w:default="1" w:styleId="TableNormal"><w:name w:val="Normal Table"/><w:tblPr><w:tblInd w:w="0" w:type="dxa"/><w:tblCellMar><w:top w:w="0" w:type="dxa"/><w:left w:w="108" w:type="dxa"/><w:bottom w:w="0" w:type="dxa"/><w:right w:w="108" w:type="dxa"/></w:tblCellMar></w:tblPr></w:style></w:styles>';
+ return zip([{name:'[Content_Types].xml',data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>'},
+  {name:'_rels/.rels',data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>'},
+  {name:'word/_rels/document.xml.rels',data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>'+(img?'<Relationship Id="rIdImg1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/scheme.png"/>':'')+'</Relationships>'},
+  {name:'word/document.xml',data:doc},{name:'word/styles.xml',data:styles},...(img?[{name:'word/media/scheme.png',data:img.bytes}]:[])])}
+let DL=null;
+const fname=(ext,base)=>((base||(S.mode==='tr'?'Розрахунок_на_перевезення':'Розрахунок_маршу'))+(S.name?'_'+S.name:'')).replace(/[^\wА-Яа-яІіЇїЄєҐґ'№ -]/g,'').replace(/\s+/g,'_')+'.'+ext;
+async function saveOut(btn,ext,build,base){const lab=btn.textContent;let blob;btn.textContent='Формую…';
+ try{blob=await build()}catch(e){btn.textContent='Помилка формування';setTimeout(()=>btn.textContent=lab,2500);return}
+ if(DL){try{await DL.save({filename:fname(ext,base),data:blob});btn.textContent='Збережено ✓'}catch(e){btn.textContent=e&&e.code==='declined'?lab:'Не вдалося зберегти'}}
+ else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fname(ext,base);document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);btn.textContent='Збережено ✓'}
+ setTimeout(()=>btn.textContent=lab,2200)}
+$('bDocx').addEventListener('click',ev=>saveOut(ev.currentTarget,'docx',buildDocx));
+$('bXlsx').addEventListener('click',ev=>saveOut(ev.currentTarget,'xlsx',buildXlsx));
+$('bD10').addEventListener('click',ev=>saveOut(ev.currentTarget,'docx',()=>buildDocx([d10Block()]),'План_навантаження_Додаток_10'));
+$('bPng').addEventListener('click',ev=>saveOut(ev.currentTarget,'png',async()=>(await svgPng(schemeSvg(),2)).blob,'Побудова_похідного_порядку'));
+$('bSvg').addEventListener('click',ev=>saveOut(ev.currentTarget,'svg',()=>new Blob([schemeSvg()],{type:'image/svg+xml'}),'Побудова_похідного_порядку'));
+if(!top&&window.claude&&typeof window.claude.use==='function'){window.claude.use('downloads').then(d=>{if(d){DL=d;$('bDocx').hidden=false;$('bXlsx').hidden=false;$('bPng').hidden=false;$('bSvg').hidden=false;$('bD10').hidden=false}}).catch(()=>{})}
+
+$('dSave').addEventListener('click',()=>{const b=new Blob([JSON.stringify(S,null,1)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=(S.name||'marsh').replace(/[^\wА-Яа-яІіЇїЄєҐґ -]/g,'')+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)});
+$('bPrint').addEventListener('click',()=>window.print());
+$('bEx').addEventListener('click',()=>{const o=structuredClone(EX);o.mode=S.mode;addCalc(o)});
+const blankState=m=>{const o=BLANK();o.mode=m;o.tr=structuredClone(TRX);o.tr.ech=[{no:'1',n:'',off:0,sol:0,kit:1,st:'',front:'торцева',row:5,dark:0,pts:1,start:'',c:{}}];return o};
+$('bNew').addEventListener('click',()=>addCalc(blankState(S.mode)));
+$('d10Sel').addEventListener('change',()=>{d10In();d10Out(trCalc())});
+$('tN11').innerHTML=N11.map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r[0])}</td><td>${fhm(r[1])} / ${fhm(r[2])}</td><td>${fhm(r[3])} / ${fhm(r[4])}</td></tr>`).join('');
+const ro=new ResizeObserver(draw);ro.observe($('fig'));
+all();
+
+{const it=LIB.items[LIB.cur];if(it)it.j=JSON.stringify(S)}
+/* ===================== ЗАСТОСУНОК: мої розрахунки, хмара, офлайн ===================== */
+const titleOf=o=>(o&&String(o.name||'').trim())||'Розрахунок без назви';
+function libSave(){try{localStorage.setItem(LIB_KEY,JSON.stringify(LIB))}catch(e){}}
+function commit(){clearTimeout(saveT);const it=LIB.items[LIB.cur];if(!it)return;const j=JSON.stringify(S);if(j===it.j)return;it.j=j;it.updated=Date.now();it.dirty=1;libSave();cloudPush();if($('lib').open)libRender()}
+function openCalc(id){commit();const it=LIB.items[id];if(!it)return;let o;try{o=JSON.parse(it.j)}catch(e){return}LIB.cur=id;S=o;cur=0;ecur=0;all();it.j=JSON.stringify(S);libSave();window.scrollTo(0,0)}
+function addCalc(o){commit();const id=nid();LIB.items[id]={id,updated:Date.now(),j:JSON.stringify(o),dirty:1};libSave();cloudPush();openCalc(id);libClose()}
+function delCalc(id){commit();delete LIB.items[id];LIB.del=LIB.del.filter(x=>x!==id).concat(id).slice(-300);LIB.dq.push(id);
+ if(LIB.cur===id){const r=Object.values(LIB.items).sort((a,b)=>b.updated-a.updated)[0];if(r)openCalc(r.id);else{const n=nid();LIB.items[n]={id:n,updated:Date.now(),j:JSON.stringify(blankState('m')),dirty:1};openCalc(n)}}
+ libSave();cloudPush();libRender()}
+const fDate=t=>{if(!t)return 'приклад';const d=new Date(t),n=new Date();return d.toDateString()===n.toDateString()?'сьогодні о '+fhh(d):`${p2(d.getDate())}.${p2(d.getMonth()+1)}.${d.getFullYear()} ${fhh(d)}`};
+function libRender(){const q=$('lQ').value.trim().toLowerCase();
+ const its=Object.values(LIB.items).map(it=>{let o={};try{o=JSON.parse(it.j)}catch(e){}return {it,o,t:titleOf(o)}}).filter(x=>!q||x.t.toLowerCase().includes(q)).sort((a,b)=>(b.it.id===LIB.cur)-(a.it.id===LIB.cur)||b.it.updated-a.it.updated);
+ $('lList').innerHTML=its.length?its.map(({it,o,t})=>{const c=it.id===LIB.cur,nc=(o.cols||[]).length,nm=(o.cols||[]).reduce((a,c)=>a+(c.els||[]).reduce((b,e)=>b+num(e.v),0),0),ne=((o.tr||{}).ech||[]).length;
+  return `<div class="li${c?' cur':''}"><div><b>${esc(t)}</b><div class="m"><span class="tag o">${c?'відкрито':o.mode==='tr'?'залізниця':'марш'}</span>${nc} колон(и), ${nm} машин${ne?`, ${ne} ешелон(и)`:''} · ${it.updated?'змінено '+esc(fDate(it.updated)):'приклад без змін'}</div></div>
+  <div class="a">${c?'':`<button type="button" class="pri" data-lo="${esc(it.id)}">Відкрити</button>`}<button type="button" data-lc="${esc(it.id)}">Копія</button><button type="button" data-ld="${esc(it.id)}">Видалити</button></div></div>`}).join(''):'<p class="note">Нічого не знайдено.</p>';
+ $('lSt').textContent=stText(true);
+ const ins=$('lInst');ins.hidden=!!(window.claude||standalone());
+ if(!ins.hidden)ins.innerHTML=`<h3>Встановити на телефон</h3>${instEv?'<p style="margin:0 0 8px"><button type="button" class="pri" id="lInstB">Встановити застосунок</button></p>':''}<ol class="note"><li><b>iPhone:</b> відкрийте сторінку в Safari, «Поділитися» → «На початковий екран» → «Додати».</li><li><b>Android:</b> у Chrome меню ⋮ → «Встановити застосунок» (або «Додати на головний екран»).</li></ol><p class="note" style="margin:6px 0 0">Застосунок відкриватиметься на весь екран і працюватиме без інтернету.</p>`;
+}
+function libOpen(){commit();libRender();try{$('lib').showModal()}catch(e){$('lib').setAttribute('open','')}navSync()}
+function libClose(){if($('lib').open)$('lib').close();navSync()}
+$('bLib').addEventListener('click',libOpen);$('libX').addEventListener('click',libClose);$('lib').addEventListener('close',navSync);
+$('lQ').addEventListener('input',libRender);
+$('lNew').addEventListener('click',()=>addCalc(blankState('m')));
+$('lEx').addEventListener('click',()=>{const o=structuredClone(EX);o.mode='m';addCalc(o)});
+$('lImp').addEventListener('click',()=>{libClose();openDlg('','Вставте збережений текст або виберіть файл .json – він відкриється як новий розрахунок.')});
+$('lList').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;const d=b.dataset;ev.stopPropagation();
+ if(d.lo){openCalc(d.lo);libClose()}
+ else if(d.lc){const it=LIB.items[d.lc];if(!it)return;const o=JSON.parse(it.j);o.name=titleOf(o)+' (копія)';addCalc(o)}
+ else if(d.ld){if(!b.classList.contains('sure')){b.classList.add('sure');b.textContent='Точно видалити?';setTimeout(()=>{if(b.isConnected){b.classList.remove('sure');b.textContent='Видалити'}},4000);return}delCalc(d.ld)}
+ else if(b.id==='lInstB'&&instEv){instEv.prompt();instEv.userChoice.finally(()=>{instEv=null;libRender()})}});
+$('lInst').addEventListener('click',ev=>{if(ev.target.id==='lInstB'&&instEv){instEv.prompt();instEv.userChoice.finally(()=>{instEv=null;libRender()})}});
+function navSync(){const lo=$('lib').open,dd=$('dlg').open;for(const b of document.querySelectorAll('.bnav button')){const n=b.dataset.nav;b.classList.toggle('on',n==='lib'?lo:n==='data'?dd&&!lo:!lo&&!dd&&n===(S.mode==='tr'?'tr':'m'))}}
+document.querySelector('.bnav').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;const n=b.dataset.nav;
+ if(n==='lib')return $('lib').open?libClose():libOpen();
+ libClose();if($('dlg').open)$('dlg').close();
+ if(n==='data'){$('bData').click();navSync();return}
+ setMode(n);if(n==='m')draw();window.scrollTo(0,0)});
+$('dlg').addEventListener('close',navSync);
+/* збереження: браузер + приватна хмара акаунта (коли сторінка відкрита в Claude) */
+let COL=null,cst='local',pushing=false,again=false,instEv=null;
+const standalone=()=>{try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}};
+const stText=long=>({on:long?'Розрахунки зберігаються автоматично в цьому браузері та в приватному сховищі вашого акаунта Claude – їх бачите лише ви, на будь-якому пристрої.':'Збережено в хмарі',
+ local:long?(window.claude?'Розрахунки зберігаються автоматично в цьому браузері. Для перенесення на інший пристрій – «Дані» → зберегти у файл.':'Розрахунки зберігаються автоматично на цьому пристрої й доступні без інтернету. Для резервної копії – «Дані» → зберегти у файл.'):(window.claude?'Збережено в браузері':'Збережено на пристрої'),
+ wait:'Підключення до хмари…',slow:long?'Хмара поки не відповідає – зміни збережено в браузері й буде синхронізовано.':'Хмара не відповідає',err:long?'Не вдалося зберегти в хмару – дані є в цьому браузері. Зробіть резервну копію («Дані»).':'Помилка хмари'}[cst]);
+function setSt(v){cst=v;const e=$('st');e.className='st '+v;e.lastElementChild.textContent=stText(false);if($('lib').open)$('lSt').textContent=stText(true)}
+async function cloudPush(){if(!COL)return;if(pushing){again=true;return}pushing=true;
+ try{for(const it of Object.values(LIB.items)){if(!it.dirty)continue;const j=it.j,o=JSON.parse(j);
+   await COL.doc('c'+it.id).set({kind:'calc',title:titleOf(o),mode:o.mode==='tr'?'tr':'m',updated:it.updated,json:j});if(it.j===j)it.dirty=0}
+  while(LIB.dq.length){const id=LIB.dq[0];await COL.doc('c'+id).delete();LIB.dq.shift();await COL.doc('meta').set({del:LIB.del})}
+  libSave();setSt('on')}catch(e){setSt(e&&e.code==='unavailable'?'slow':'err');setTimeout(cloudPush,8000)}
+ pushing=false;if(again){again=false;cloudPush()}}
+async function cloudInit(){
+ if(!window.claude||typeof claude.use!=='function'){setSt('local');return}
+ setSt('wait');let db=null,me=null;
+ try{const [d,u]=await Promise.all([claude.use('db'),claude.use('user')]);db=d;me=u&&await u.id()}catch(e){}
+ if(!db||!me){setSt('local');return}
+ const c=db.collection('data/users/'+me);const to=setTimeout(()=>setSt('slow'),10000);let snap;
+ try{snap=await c.get()}catch(e){clearTimeout(to);setSt('err');return}
+ clearTimeout(to);commit();
+ const rem={};let rdel=[];
+ for(const d of snap.docs){const o=d.data()||{};if(d.id==='meta'){rdel=Array.isArray(o.del)?o.del.map(String):[]}else if(o.kind==='calc'&&typeof o.json==='string')rem[d.id.slice(1)]=o}
+ const del=new Set(LIB.del.concat(rdel));LIB.del=[...del].slice(-300);let reload=false;
+ for(const id of del){if(LIB.items[id]&&!LIB.items[id].dirty){delete LIB.items[id];if(id===LIB.cur)reload=true}if(rem[id])LIB.dq.push(id)}
+ for(const [id,r] of Object.entries(rem)){if(del.has(id))continue;let ok=false;try{ok=okState(JSON.parse(r.json))}catch(e){}if(!ok)continue;
+  const l=LIB.items[id];if(!l||(+r.updated>l.updated&&!l.dirty)){LIB.items[id]={id,updated:+r.updated||0,j:r.json,dirty:0};if(id===LIB.cur)reload=true}}
+ for(const it of Object.values(LIB.items))if(!rem[it.id]&&it.updated>0)it.dirty=1;
+ LIB.dq=[...new Set(LIB.dq)];
+ /* новий пристрій: якщо тут лише незмінений приклад, відкрити найсвіжіший розрахунок із хмари */
+ const loc=Object.values(LIB.items);if(loc.length>1){const ex=loc.find(it=>it.id===LIB.cur&&it.updated===0);if(ex){delete LIB.items[ex.id];reload=true}}
+ if(!LIB.items[LIB.cur]){LIB.cur=(Object.values(LIB.items).sort((a,b)=>b.updated-a.updated)[0]||{}).id;reload=true}
+ if(!LIB.cur){const n=nid();LIB.items[n]={id:n,updated:0,j:JSON.stringify(EX),dirty:0};LIB.cur=n;reload=true}
+ libSave();COL=c;if(reload)openCalc(LIB.cur);if($('lib').open)libRender();cloudPush();setSt('on')}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)commit()});
+window.addEventListener('pagehide',commit);
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;if($('lib').open)libRender()});
+if(!window.claude&&'serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+cloudInit();
+}
+</script>
+</body>
+</html>
