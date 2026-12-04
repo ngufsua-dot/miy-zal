@@ -2,7 +2,7 @@
 const CACHE = 'gymlog-787b52207e';
 const FILES = ["./","index.html","styles.css","manifest.webmanifest","js/catalog.js","js/store.js","js/ui.js","js/stats.js","js/chart.js","js/timer.js","js/views/home.js","js/views/workout.js","js/views/history.js","js/views/progress.js","js/views/settings.js","js/app.js","icons/apple-touch-icon.png","icons/icon-192.png","icons/icon-512.png"];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
-self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
+self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('gymlog-') && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
   // Спершу мережа (щоб отримувати оновлення), без мережі — кеш.
